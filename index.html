@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d97706">
 <title>مطعم السلطان</title>
-<!-- خط Tajawal وأيقونات FontAwesome ومكتبة Chart.js للرسوم البيانية -->
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -29,14 +28,12 @@
 body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Tajawal', sans-serif; font-size: 16px; overflow-x: hidden; }
 #app { max-width: 600px; margin: 0 auto; padding: 16px 16px calc(90px + env(safe-area-inset-bottom)); min-height: 100vh; }
 
-/* Bottom Nav */
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); padding-bottom: env(safe-area-inset-bottom); z-index: 50; }
 .nav-btn { background: none; border: none; padding: 10px 0; color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; }
 .nav-btn.active { color: var(--primary); }
 .nav-btn i { font-size: 20px; }
 .badge { position: absolute; top: 6px; right: calc(50% - 24px); background: var(--danger); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 10px; min-width: 18px; text-align: center; font-weight: 800; border: 2px solid var(--surface); }
 
-/* UI Elements */
 h2.page-title { font-size: 24px; font-weight: 800; margin: 0 0 16px; }
 .btn-primary { background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: var(--radius); font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .btn-primary:active { transform: scale(0.98); }
@@ -46,10 +43,8 @@ h2.page-title { font-size: 24px; font-weight: 800; margin: 0 0 16px; }
 input, textarea, select { width: 100%; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 15px; margin-top: 6px; outline: none; }
 label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 12px; }
 
-/* Glass Cards */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
 
-/* Hero Section */
 .hero { background: linear-gradient(135deg, #f59e0b, #d97706); padding: 40px 20px; border-radius: 24px; color: #fff; margin-bottom: 24px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.4); }
 .hero::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%); transform: rotate(30deg); pointer-events: none; }
 .hero-logo { width: 60px; height: 60px; margin: 0 auto 12px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
@@ -58,14 +53,12 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .hero p { margin: 0; opacity: 0.9; font-size: 15px; }
 .gear-icon { position: absolute; top: 16px; left: 16px; font-size: 20px; cursor: pointer; opacity: 0.4; z-index: 10; }
 
-/* Home Grid */
 .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .home-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer; box-shadow: var(--shadow); transition: 0.2s; text-decoration: none; color: var(--text); }
 .home-card:active { transform: scale(0.96); background: var(--bg); }
 .home-card i { font-size: 32px; color: var(--primary); }
 .home-card span { font-weight: 800; font-size: 16px; }
 
-/* Menu */
 .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .admin-tab { background: var(--surface); border: 1px solid var(--border); padding: 10px 20px; border-radius: 20px; font-family: inherit; font-weight: 700; cursor: pointer; color: var(--text-muted); white-space: nowrap; transition: 0.2s; }
 .admin-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3); }
@@ -79,13 +72,11 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .weight-btn { background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--text); transition: 0.2s; }
 .weight-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-/* Receipt (Cart) */
 .receipt { background: var(--surface); padding: 20px; border-radius: var(--radius); border: 1px dashed var(--primary); margin-bottom: 16px; }
 .receipt-header { text-align: center; border-bottom: 2px dashed var(--border); padding-bottom: 16px; margin-bottom: 16px; }
 .receipt-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; }
 .receipt-total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; border-top: 2px dashed var(--border); padding-top: 16px; margin-top: 16px; color: var(--primary); }
 
-/* Admin Dashboard */
 .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #fff; display: inline-block; }
 .status-new { background: var(--danger); }
 .status-preparing { background: var(--warning); }
@@ -100,7 +91,6 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .track-step.active .dot i { opacity: 1; color: #fff; }
 .track-step.active { color: var(--primary); }
 
-/* Print */
 @media print {
   body * { visibility: hidden; }
   #print-area, #print-area * { visibility: visible; }
@@ -117,8 +107,7 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-  // استيراد مكتبة FCM للإشعارات
-  import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+  import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDjKdlb9TlBD58oH62xx2h2WLuby6HHHY4",
@@ -133,28 +122,27 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
   const db = getFirestore(app);
   const messaging = getMessaging(app);
   
-  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, messaging, getToken, onMessage };
+  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, messaging, getToken };
 </script>
 
 <script>
-// إضافة صور افتراضية للأصناف (يمكنك تعديلها من لوحة الإدارة)
 const DEFAULT_CONFIG = {
   whatsapp: '963981284178', adminPass: 'sultan2024',
-  promos: [{ code: 'SULTAN10', discount: 10 }], // كوبونات الخصم
+  promos: [{ code: 'SULTAN10', discount: 10 }],
   menu: [
-    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1544025162-831e6f4627a1?w=200&q=80' },
-    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=200&q=80' },
-    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1598514982205-f36b96d1e8d4?w=200&q=80' },
-    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200&q=80' },
-    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=200&q=80' },
-    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'https://images.unsplash.com/photo-1547592180-85f173990554?w=200&q=80' },
-    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?w=200&q=80' },
-    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=200&q=80' },
-    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=200&q=80' },
-    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200&q=80' },
-    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1598514982205-f36b96d1e8d4?w=200&q=80' },
-    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=200&q=80' },
-    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=200&q=80' }
+    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
+    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' }
   ]
 };
 
@@ -168,7 +156,8 @@ let MY_ORDERS = JSON.parse(localStorage.getItem('sultan_my_orders')) || [];
 const state = {
   tab: 'home', cart: {}, category: 'kilo', appliedPromo: null,
   location: null, watchId: null, adminAuthed: false,
-  adminView: 'orders', adminOrders: [], chartInstance: null
+  adminView: 'orders', adminOrders: [], chartInstance: null,
+  notificationsEnabled: localStorage.getItem('notifsEnabled') === 'true' // حالة التنبيهات
 };
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -177,12 +166,9 @@ function toast(msg){ const el = document.getElementById('toast'); el.textContent
 function cartKey(id,w){ return w!=null ? id+'|'+w : id; }
 function cartEntries(){ return Object.entries(state.cart).map(([key,e])=>{ const item = CONFIG.menu.find(m=>m.id===e.itemId); if(!item) return null; const unit = item.price * (e.weight||1); return { key, item, weight:e.weight, qty:e.qty, unitPrice:unit, lineTotal:unit*e.qty }; }).filter(Boolean); }
 
-// حساب الإجمالي مع الخصم
 function cartTotal(){ 
   let total = cartEntries().reduce((s,e)=>s+e.lineTotal,0); 
-  if(state.appliedPromo) {
-    total = total - (total * (state.appliedPromo.discount / 100));
-  }
+  if(state.appliedPromo) total = total - (total * (state.appliedPromo.discount / 100));
   return total;
 }
 function cartCount(){ return Object.values(state.cart).reduce((s,e)=>s+e.qty,0); }
@@ -201,12 +187,20 @@ async function initFirebaseSync(){
     const orders = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
     const wasEmpty = state.adminOrders.length === 0;
     state.adminOrders = orders;
+    
+    // تحديث لوحة الإدارة
     if(state.tab === 'admin' && state.adminAuthed && state.adminView === 'orders'){
       renderAdminContent();
-      if(!wasEmpty && orders.length > 0 && orders[0].status === 'new') {
+      // إشعار للأدمن بوجود طلب جديد
+      if(!wasEmpty && orders.length > 0 && orders[0].status === 'new' && state.notificationsEnabled && Notification.permission === "granted") {
         new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{});
-        if(Notification.permission === "granted") new Notification("طلب جديد!", { body: "وصل طلب جديد إلى مطعم السلطان." });
+        new Notification("طلب جديد!", { body: "وصل طلب جديد إلى مطعم السلطان." });
       }
+    }
+
+    // 🟢 تحديث تلقائي لصفحة "طلباتي" للعميل
+    if(state.tab === 'my_orders'){
+        renderMyOrders(document.getElementById('app'));
     }
   });
 }
@@ -268,11 +262,11 @@ function renderMenuList(){
   const items = CONFIG.menu.filter(m=>m.category===state.category);
   list.innerHTML = items.map(item=>{
     const isKilo = item.category==='kilo';
-    const img = item.image || 'https://images.unsplash.com/photo-1544025162-831e6f4627a1?w=200&q=80';
+    const img = item.image || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png';
     const weightBtns = isKilo ? `<div class="weights-grid">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>` 
                               : `<button class="btn-primary btn-sm" style="margin-top:12px" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
     return `<div class="card menu-item">
-              <img src="${esc(img)}" class="menu-img" alt="${esc(item.name)}">
+              <img src="${esc(img)}" class="menu-img" alt="${esc(item.name)}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3075/3075977.png'">
               <div class="menu-details">
                 <div class="menu-item-header">
                   <h3>${esc(item.name)}</h3><span class="menu-price">${fmt(item.price)}${isKilo?' / ك':''}</span>
@@ -301,7 +295,6 @@ function renderCart(app){
             </div>`;
   }).join('');
 
-  // حقل كوبون الخصم
   let promoHtml = '';
   if(state.appliedPromo) {
     promoHtml = `<div style="display:flex;justify-content:space-between;background:rgba(34,197,94,0.1);color:var(--success);padding:10px;border-radius:8px;margin-top:10px;font-weight:700;">
@@ -342,7 +335,6 @@ function renderCart(app){
 function changeQty(k, d){ state.cart[k].qty += d; if(state.cart[k].qty <= 0) delete state.cart[k]; render(); }
 function startLoc(){ const st = document.getElementById('loc-status'); if(!navigator.geolocation) return st.innerHTML = 'غير مدعوم'; st.textContent = 'جاري التحديد...'; state.watchId = navigator.geolocation.watchPosition(pos => { const acc = pos.coords.accuracy; state.location = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc }; st.innerHTML = `<i class="fa-solid fa-check"></i> تم (دقة ${Math.round(acc)} م)`; if(acc <= 20 && state.watchId){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; } }, err => st.innerHTML = '❌ تعذر التحديد', { enableHighAccuracy:true, maximumAge:0, timeout:15000 }); }
 
-// تطبيق كود الخصم
 function applyPromo(){
   const code = document.getElementById('promo-input').value.trim().toUpperCase();
   if(!code) return;
@@ -350,7 +342,7 @@ function applyPromo(){
   if(promo) {
     state.appliedPromo = promo;
     toast('تم تطبيق كود الخصم!');
-    render(); // إعادة رسم السلة لتحديث الإجمالي
+    render();
   } else {
     toast('كود الخصم غير صحيح');
   }
@@ -393,19 +385,29 @@ async function submitOrder(e, method){
   } catch(err){ toast('حدث خطأ، حاول مجدداً'); } finally { btn.disabled = false; btn.innerHTML = oldText; }
 }
 
+// 🟢 تحديث: دالة طلباتي أصبحت تعتمد على البيانات الحية بدلاً من الجلب لمرة واحدة
 function renderMyOrders(app){
-  app.innerHTML = `<h2 class="page-title">طلباتي</h2><div id="my-orders-list"><p>جاري التحميل...</p></div>`;
   const list = document.getElementById('my-orders-list');
+  if(!list) {
+     app.innerHTML = `<h2 class="page-title">طلباتي</h2><div id="my-orders-list"></div>`;
+  }
+  
+  const container = document.getElementById('my-orders-list');
   
   if(MY_ORDERS.length === 0) {
-    list.innerHTML = `<div class="card" style="text-align:center"><p>ليس لديك طلبات سابقة.</p><button class="btn-primary" onclick="go('menu')">اطلب الآن</button></div>`;
+    container.innerHTML = `<div class="card" style="text-align:center"><p>ليس لديك طلبات سابقة.</p><button class="btn-primary" onclick="go('menu')">اطلب الآن</button></div>`;
     return;
   }
 
-  const { db, doc, getDoc } = window.fireDB;
-  Promise.all(MY_ORDERS.map(id => getDoc(doc(db, "orders", id)))).then(docs => {
-    const orders = docs.filter(d => d.exists()).map(d => ({id: d.id, ...d.data()})).reverse();
-    list.innerHTML = orders.map(o => {
+  // تصفية الطلبات من الحالة العامة (التي يتم تحديثها لحظياً عبر onSnapshot)
+  const myDocs = state.adminOrders.filter(o => MY_ORDERS.includes(o.id));
+
+  if(myDocs.length === 0) {
+      container.innerHTML = `<div class="card" style="text-align:center"><p>جاري التحميل...</p></div>`;
+      return;
+  }
+
+  container.innerHTML = myDocs.map(o => {
       const date = new Date(o.createdAt).toLocaleString('ar-EG');
       let step = 1;
       if(o.status === 'preparing') step = 2;
@@ -427,17 +429,14 @@ function renderMyOrders(app){
           <div style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;font-weight:800">الإجمالي: ${fmt(o.total)}</div>
         </div>
         
-        <!-- أزرار: إعادة الطلب والطباعة -->
         <div style="display:flex; gap:8px;">
             <button class="btn-secondary" style="flex:1" onclick="printInvoice('${o.id}')"><i class="fa-solid fa-print"></i> طباعة</button>
             <button class="btn-primary" style="flex:1; background:var(--success)" onclick='reorder(${JSON.stringify(o.items)})'><i class="fa-solid fa-rotate-right"></i> اطلب مرة أخرى</button>
         </div>
       </div>`;
     }).join('');
-  });
 }
 
-// ميزة إعادة الطلب
 window.reorder = function(oldItems) {
   let added = 0;
   oldItems.forEach(oldIt => {
@@ -448,15 +447,9 @@ window.reorder = function(oldItems) {
       added++;
     }
   });
-  if(added > 0) {
-    toast('تمت إضافة الطلب للسلة!');
-    go('cart');
-  } else {
-    toast('عذراً، الأصناف لم تعد متوفرة.');
-  }
+  if(added > 0) { toast('تمت إضافة الطلب للسلة!'); go('cart'); } else { toast('عذراً، الأصناف لم تعد متوفرة.'); }
 }
 
-// دالة الطباعة
 window.printInvoice = async function(orderId) {
   const { db, doc, getDoc } = window.fireDB;
   try {
@@ -535,16 +528,24 @@ window.printInvoice = async function(orderId) {
   } catch(err) { toast('حدث خطأ أثناء الطباعة'); }
 };
 
-// ===== لوحة الإدارة =====
 function renderAdmin(app){
   if(!state.adminAuthed){ 
     app.innerHTML = `<h2 class="page-title">الإدارة</h2><div class="card"><input type="password" id="pass" placeholder="كلمة المرور"><button class="btn-primary" style="margin-top:12px" onclick="checkPass()">دخول</button></div>`; 
     return; 
   }
+
+  // 🟢 تعديل شكل زر التنبيهات ليعكس حالته
+  const isNotifEnabled = state.notificationsEnabled && Notification.permission === 'granted';
+  const btnClass = isNotifEnabled ? 'btn-green' : 'btn-secondary';
+  const btnIcon = isNotifEnabled ? 'fa-bell' : 'fa-bell-slash';
+  const btnText = isNotifEnabled ? 'الإشعارات مفعلة' : 'كتم الإشعارات';
+
   app.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
       <h2 class="page-title" style="margin:0">لوحة التحكم</h2>
-      <button class="btn-secondary btn-sm" onclick="enableNotifications()"><i class="fa-solid fa-bell"></i> التنبيهات</button>
+      <button class="btn-sm ${btnClass}" onclick="toggleNotifications()" style="padding:10px 15px">
+        <i class="fa-solid ${btnIcon}"></i> ${btnText}
+      </button>
     </div>
     <div class="admin-tabs">
       <button class="admin-tab ${state.adminView==='orders'?'active':''}" onclick="setAdminView('orders')">الطلبات</button>
@@ -583,7 +584,6 @@ function renderAdminContent(){
       </div>`;
     }).join('');
   } 
-  // ميزة 5: الإحصائيات المتقدمة والرسوم البيانية
   else if (state.adminView === 'dashboard') {
     const totalSales = state.adminOrders.reduce((sum, o) => sum + o.total, 0);
     c.innerHTML = `
@@ -598,9 +598,7 @@ function renderAdminContent(){
       
     const itemCounts = {};
     state.adminOrders.forEach(o => {
-      o.items.forEach(it => {
-        itemCounts[it.name] = (itemCounts[it.name] || 0) + it.qty;
-      });
+      o.items.forEach(it => { itemCounts[it.name] = (itemCounts[it.name] || 0) + it.qty; });
     });
     const sortedItems = Object.entries(itemCounts).sort((a,b) => b[1] - a[1]).slice(0, 5);
     const labels = sortedItems.map(i => i[0]);
@@ -611,20 +609,11 @@ function renderAdminContent(){
       if(state.chartInstance) state.chartInstance.destroy();
       state.chartInstance = new Chart(ctx, {
         type: 'bar',
-        data: {
-          labels: labels,
-          datasets: [{
-            label: 'الكمية المباعة',
-            data: data,
-            backgroundColor: '#e67e22',
-            borderRadius: 6
-          }]
-        },
+        data: { labels: labels, datasets: [{ label: 'الكمية المباعة', data: data, backgroundColor: '#e67e22', borderRadius: 6 }] },
         options: { responsive: true, plugins: { legend: { display: false } } }
       });
     }, 100);
   }
-  // ميزة 1: إدارة الصور وإضافة الأصناف
   else if (state.adminView === 'manage_menu') {
     c.innerHTML = `
       <div class="card">
@@ -647,7 +636,6 @@ function renderAdminContent(){
         `).join('')}
       </div>`;
   }
-  // ميزة 2: إدارة أكواد الخصم والإعدادات
   else if (state.adminView === 'settings') {
     c.innerHTML = `
       <div class="card">
@@ -681,30 +669,49 @@ async function saveSettings(){ CONFIG.whatsapp = document.getElementById('set-wa
 
 async function saveConfig(){ await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); }
 async function addNewItem(){ 
-  const name = document.getElementById('new-name').value; 
-  const cat = document.getElementById('new-cat').value; 
-  const price = parseFloat(document.getElementById('new-price').value); 
-  const image = document.getElementById('new-img').value;
-  if(!name || !price) return toast('املأ البيانات'); 
-  CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price, image }); 
-  await saveConfig(); renderAdminContent(); toast('تمت الإضافة'); 
+  const name = document.getElementById('new-name').value; const cat = document.getElementById('new-cat').value; const price = parseFloat(document.getElementById('new-price').value); const image = document.getElementById('new-img').value;
+  if(!name || !price) return toast('املأ البيانات'); CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price, image }); await saveConfig(); renderAdminContent(); toast('تمت الإضافة'); 
 }
 async function updateItem(id, field, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ it[field] = field==='price' ? parseFloat(val) : val; await saveConfig(); toast('تم التعديل'); } }
 async function deleteItem(id){ if(confirm('هل أنت متأكد من الحذف؟')){ CONFIG.menu = CONFIG.menu.filter(m=>m.id!==id); await saveConfig(); renderAdminContent(); toast('تم الحذف'); } }
 
-// إدارة الكوبونات
 async function addPromo() {
-  const code = document.getElementById('new-promo-code').value.trim().toUpperCase();
-  const disc = parseFloat(document.getElementById('new-promo-disc').value);
-  if(!code || !disc) return toast('املأ بيانات الكوبون');
-  if(!CONFIG.promos) CONFIG.promos = [];
-  CONFIG.promos.push({ code, discount: disc });
-  await saveConfig(); renderAdminContent(); toast('تم إضافة الكوبون');
+  const code = document.getElementById('new-promo-code').value.trim().toUpperCase(); const disc = parseFloat(document.getElementById('new-promo-disc').value);
+  if(!code || !disc) return toast('املأ بيانات الكوبون'); if(!CONFIG.promos) CONFIG.promos = [];
+  CONFIG.promos.push({ code, discount: disc }); await saveConfig(); renderAdminContent(); toast('تم إضافة الكوبون');
 }
-async function deletePromo(index) {
-  CONFIG.promos.splice(index, 1);
-  await saveConfig(); renderAdminContent(); toast('تم حذف الكوبون');
-}
+async function deletePromo(index) { CONFIG.promos.splice(index, 1); await saveConfig(); renderAdminContent(); toast('تم حذف الكوبون'); }
+
+// 🟢 التعديل الجديد: دالة تفعيل وكتم الإشعارات
+window.toggleNotifications = async function() {
+  if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات');
+
+  if (state.notificationsEnabled) {
+    // كتم الإشعارات
+    state.notificationsEnabled = false;
+    localStorage.setItem('notifsEnabled', 'false');
+    toast('تم كتم الإشعارات');
+    render(); // لتحديث شكل الزر
+  } else {
+    // محاولة تفعيل الإشعارات
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      state.notificationsEnabled = true;
+      localStorage.setItem('notifsEnabled', 'true');
+      toast('تم تفعيل الإشعارات بنجاح!');
+      
+      try {
+        // جلب التوكن (مطلوب لاحقاً للإشعارات في الخلفية)
+        const token = await window.fireDB.getToken(window.fireDB.messaging, { vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI' });
+        if (token) console.log("FCM Token:", token);
+      } catch(e) { console.log('FCM Error:', e); }
+      
+    } else {
+      toast('يرجى السماح بالإشعارات من إعدادات المتصفح');
+    }
+    render(); // لتحديث شكل الزر
+  }
+};
 
 function renderAssistant(app){
   app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
@@ -743,23 +750,6 @@ function askLocalAI(msg) {
     return s;
   }
   return "أهلاً بك! يمكنك سؤالي عن: اقتراح وجبات، حل مشاكل GPS، أو الاستفسار عن الطلبات.";
-}
-
-// ===== تفعيل الإشعارات (FCM) =====
-function enableNotifications(){ 
-  if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات'); 
-  Notification.requestPermission().then(async (p) => { 
-    if(p === 'granted') { 
-      toast('تم تفعيل التنبيهات المحلية'); 
-      try {
-        // تم وضع مفتاح VAPID الخاص بك هنا
-        const token = await window.fireDB.getToken(window.fireDB.messaging, { vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI' });
-        if (token) {
-          console.log("FCM Token:", token);
-        }
-      } catch(e) { console.log('FCM Error:', e); }
-    } 
-  }); 
 }
 
 window.onload = async () => { initFirebaseSync(); if(location.hash === '#admin'){ state.tab = 'admin'; } render(); };
