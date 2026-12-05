@@ -57,41 +57,10 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .theme-icon { position: absolute; top: 16px; right: 16px; font-size: 20px; cursor: pointer; opacity: 0.9; z-index: 10; color: #fff; }
 .currency-icon { position: absolute; top: 16px; right: 50px; font-size: 13px; font-weight: 800; cursor: pointer; z-index: 10; color: #fff; background: rgba(0,0,0,0.2); padding: 2px 8px; border-radius: 12px; }
 
-/* 🟢 تنسيقات البنر النصي المتحرك */
-.marquee-container {
-    width: 100%;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-bottom: 10px;
-    padding: 10px 0;
-    box-shadow: var(--shadow);
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-.marquee-icon {
-    background: var(--primary);
-    color: #fff;
-    padding: 5px 10px;
-    z-index: 2;
-    border-radius: 0 8px 8px 0;
-    font-size: 14px;
-}
-.marquee-content {
-    display: inline-block;
-    white-space: nowrap;
-    animation: marquee-rtl 15s linear infinite;
-    font-weight: 700;
-    color: var(--text);
-    font-size: 15px;
-    padding-right: 100%;
-}
-@keyframes marquee-rtl {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(100%); }
-}
+.marquee-container { width: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; padding: 10px 0; box-shadow: var(--shadow); position: relative; display: flex; align-items: center; }
+.marquee-icon { background: var(--primary); color: #fff; padding: 5px 10px; z-index: 2; border-radius: 0 8px 8px 0; font-size: 14px; }
+.marquee-content { display: inline-block; white-space: nowrap; animation: marquee-rtl 15s linear infinite; font-weight: 700; color: var(--text); font-size: 15px; padding-right: 100%; }
+@keyframes marquee-rtl { 0% { transform: translateX(0); } 100% { transform: translateX(100%); } }
 .marquee-container.welcome { border-right: 4px solid var(--success); }
 .marquee-container.welcome .marquee-icon { background: var(--success); }
 .marquee-container.manager { border-right: 4px solid var(--warning); }
@@ -223,7 +192,7 @@ const DEFAULT_CONFIG = {
   managerText: 'بادارة صالح صطيفي ابو حيدر',
   locationText: 'ادلب-بنش-شرقي السيتي مول ب 100 متر',
   mapUrl: 'https://maps.google.com/?q=Idlib+Benish',
-  exchangeRates: { USD: 15000, TRY: 500 }, // 🟢 أسعار الصرف الافتراضية (1 دولار = 15000 ل.س)
+  exchangeRates: { USD: 15000, TRY: 500 },
   promos: [{ code: 'SULTAN10', discount: 10 }],
   logo: null,
   sliderImages: [null, null, null],
@@ -274,7 +243,6 @@ const state = {
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-// 🟢 تحديث دالة الطباعة (تنسيق العملات)
 function fmt(n){ 
     const val = Number(n) || 0;
     if (state.activeCurrency === 'USD') {
@@ -312,7 +280,6 @@ window.toggleTheme = function() {
     render();
 }
 
-// 🟢 دالة تبديل العملة
 window.toggleCurrency = function() {
     const currencies = ['SYP', 'USD', 'TRY'];
     let idx = currencies.indexOf(state.activeCurrency);
@@ -473,7 +440,15 @@ function renderHome(app){
 
 function renderMenu(app){
   const cats = CATEGORIES.map(c=>`<button class="admin-tab ${state.category===c.id?'active':''}" onclick="setCat('${c.id}')">${c.label}</button>`).join('');
-  app.innerHTML = `<h2 class="page-title">قائمة الطعام</h2>
+  
+  // 🟢 إضافة زر تغيير العملة في صفحة القائمة
+  app.innerHTML = `
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
+      <h2 class="page-title" style="margin:0;">قائمة الطعام</h2>
+      <button class="btn-secondary btn-sm" onclick="toggleCurrency()" style="font-weight:800; color:var(--primary); border-color:var(--primary);">
+          <i class="fa-solid fa-money-bill-transfer"></i> ${state.activeCurrency}
+      </button>
+  </div>
   <div class="search-bar">
     <i class="fa-solid fa-search"></i>
     <input type="text" id="menu-search" placeholder="ابحث عن صنف..." value="${esc(state.searchQuery)}" oninput="handleSearch(this.value)">
@@ -536,7 +511,15 @@ function renderCart(app){
   const open = isStoreOpen();
   const alertHtml = !open ? `<div style="background:var(--danger);color:#fff;padding:10px;border-radius:8px;text-align:center;margin-bottom:10px;font-weight:bold;">المطعم مغلق حالياً. يفتح ${CONFIG.openTime}</div>` : '';
   
-  app.innerHTML = `<h2 class="page-title">الفاتورة</h2>${alertHtml}
+  // 🟢 إضافة زر تغيير العملة في صفحة السلة
+  app.innerHTML = `
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
+      <h2 class="page-title" style="margin:0;">الفاتورة</h2>
+      <button class="btn-secondary btn-sm" onclick="toggleCurrency()" style="font-weight:800; color:var(--primary); border-color:var(--primary);">
+          <i class="fa-solid fa-money-bill-transfer"></i> ${state.activeCurrency}
+      </button>
+  </div>
+  ${alertHtml}
   <div class="receipt"><div class="receipt-header"><h3>مطعم السلطان</h3><small>فاتورة طلب</small></div>${receiptHtml}${promoHtml}<div class="receipt-total"><span>الإجمالي</span><span>${fmt(cartTotal())}</span></div></div>
   <form class="card" id="order-form">
     <h3>بيانات التوصيل</h3>
@@ -563,7 +546,7 @@ async function submitOrder(e, method){
   if(cartEntries().length === 0) return toast('السلة فارغة');
   const oldText = btn.innerHTML; btn.disabled = true; btn.innerHTML = 'جاري الإرسال...';
   
-  // 🟢 نحفظ الطلب دائماً بالليرة السورية في قاعدة البيانات لضمان الدقة الحسابية
+  // نحفظ الطلب دائماً بالليرة السورية في قاعدة البيانات لضمان الدقة الحسابية
   const payload = {
     customer_name: fd.get('name'), phone: fd.get('phone'), address: fd.get('address'),
     location_url: state.location ? `https://maps.google.com/?q=${state.location.lat},${state.location.lng}` : fd.get('location_url'),
