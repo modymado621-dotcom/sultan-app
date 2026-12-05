@@ -72,10 +72,12 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .track-step.active .dot { border-color: var(--primary); background: var(--primary); }
 .track-step.active { color: var(--primary); }
 
+/* ===== PRINT STYLES ===== */
 @media print {
   body * { visibility: hidden; }
   #print-area, #print-area * { visibility: visible; }
-  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; background: #fff; color: #000; }
+  .no-print { display: none !important; }
 }
 </style>
 </head>
@@ -83,6 +85,7 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 <main id="app"></main>
 <nav id="bottomnav" class="bottom-nav"></nav>
 <div id="toast" style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 24px;border-radius:30px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:1000"></div>
+<div id="print-area" style="display:none;"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -175,7 +178,6 @@ function renderNav(){
     { id:'my_orders', icon:'📋', label:'طلباتي' },
     { id:'assistant', icon:'💬', label:'المساعد' }
   ];
-  // إضافة تبويب الإدارة فقط إذا كان الأدمن مسجل دخول
   if(state.adminAuthed) tabs.push({ id:'admin', icon:'⚙️', label:'الإدارة' });
 
   document.getElementById('bottomnav').innerHTML = tabs.map(t=>`
@@ -352,33 +354,97 @@ function renderMyOrders(app){
   });
 }
 
-window.printInvoice = function(orderId) {
+// ===== دالة الطباعة الجديدة والاحترافية =====
+window.printInvoice = async function(orderId) {
   const { db, doc, getDoc } = window.fireDB;
-  getDoc(doc(db, "orders", orderId)).then(d => {
-    if(!d.exists()) return;
+  try {
+    const d = await getDoc(doc(db, "orders", orderId));
+    if(!d.exists()) return toast('الطلب غير موجود');
     const o = d.data();
     const date = new Date(o.createdAt).toLocaleString('ar-EG');
-    let html = `<div id="print-area" dir="rtl" style="font-family:'Tajawal',sans-serif;padding:20px;">
-      <div style="text-align:center;margin-bottom:20px;border-bottom:2px solid #000;padding-bottom:10px">
-        <h1 style="margin:0">مطعم السلطان</h1><p>إدلب - سوريا | هاتف: ${CONFIG.whatsapp}</p><h2>فاتورة طلب</h2>
+    
+    // بناء هيكل الفاتورة
+    let html = `
+      <div style="font-family:'Tajawal',sans-serif; padding: 20px; color: #000; background: #fff; max-width: 800px; margin: 0 auto;">
+        <div style="text-align:center; border-bottom: 3px solid #e67e22; padding-bottom: 15px; margin-bottom: 20px;">
+          <!-- يمكنك استبدال هذا النص بصورة شعارك لاحقاً -->
+          <h1 style="margin:0; font-size: 32px; color: #e67e22;">👑 مطعم السلطان</h1>
+          <p style="margin:5px 0 0; font-size: 16px; color: #555;">أشهى المشاوي والمناسف في إدلب</p>
+          <p style="margin:5px 0 0; font-size: 14px; color: #555;">هاتف: ${CONFIG.whatsapp}</p>
+        </div>
+        
+        <div style="display:flex; justify-content:space-between; margin-bottom: 20px; font-size: 15px; background: #f9f9f9; padding: 15px; border-radius: 8px;">
+          <div>
+            <p style="margin:4px 0;"><b>رقم الطلب:</b> ${orderId.slice(-6).toUpperCase()}</p>
+            <p style="margin:4px 0;"><b>التاريخ:</b> ${date}</p>
+          </div>
+          <div>
+            <p style="margin:4px 0;"><b>العميل:</b> ${esc(o.customer_name)}</p>
+            <p style="margin:4px 0;"><b>الهاتف:</b> ${esc(o.phone)}</p>
+            <p style="margin:4px 0;"><b>العنوان:</b> ${esc(o.address)}</p>
+          </div>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:20px; text-align:right;">
+          <thead>
+            <tr style="background-color: #e67e22; color: #fff;">
+              <th style="padding: 12px; border: 1px solid #ddd;">الصنف</th>
+              <th style="padding: 12px; border: 1px solid #ddd;">الكمية</th>
+              <th style="padding: 12px; border: 1px solid #ddd;">الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${o.items.map(it => {
+              const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : '';
+              return `<tr>
+                <td style="padding: 10px; border: 1px solid #ddd;">${it.name} ${w}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${it.qty}</td>
+                <td style="padding: 10px; border: 1px solid #ddd;">${fmt(it.total)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+
+        <div style="text-align:left; font-size: 22px; font-weight: bold; color: #e67e22; border-top: 2px solid #e67e22; padding-top: 15px;">
+          الإجمالي الكلي: ${fmt(o.total)}
+        </div>
+        
+        <div style="text-align:center; margin-top: 50px; font-size: 14px; color: #777; border-top: 1px dashed #ccc; padding-top: 20px;">
+          شكراً لتعاملكم معنا!<br>نتمنى لكم وجبة شهية 🌯
+        </div>
       </div>
-      <p><b>رقم الطلب:</b> ${orderId.slice(-6).toUpperCase()}</p>
-      <p><b>التاريخ:</b> ${date}</p>
-      <p><b>العميل:</b> ${esc(o.customer_name)} | <b>الهاتف:</b> ${esc(o.phone)}</p>
-      <p><b>العنوان:</b> ${esc(o.address)}</p><br>
-      <table style="width:100%;border-collapse:collapse;text-align:right">
-        <tr style="border-bottom:1px solid #000"><th>الصنف</th><th>الكمية/الوزن</th><th>السعر</th></tr>
-        ${o.items.map(it => `<tr><td style="padding:8px 0">${it.name}</td><td>${it.qty} ${it.weight ? '('+WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]+')' : ''}</td><td>${fmt(it.total)}</td></tr>`).join('')}
-      </table>
-      <h3 style="text-align:left;border-top:2px solid #000;padding-top:10px;margin-top:20px">الإجمالي: ${fmt(o.total)}</h3>
-      <p style="text-align:center;margin-top:40px">شكراً لطلبكم!</p>
-    </div>`;
-    const oldBody = document.body.innerHTML;
-    document.body.innerHTML = html;
-    window.print();
-    document.body.innerHTML = oldBody;
-    initFirebaseSync(); render(); 
-  });
+    `;
+    
+    // إظهار قسم الطباعة ووضعه في الصفحة
+    const printArea = document.getElementById('print-area');
+    printArea.innerHTML = html;
+    printArea.style.display = 'block';
+
+    // إخفاء التطبيق الرئيسي مؤقتاً
+    const app = document.getElementById('app');
+    const nav = document.getElementById('bottomnav');
+    const toast = document.getElementById('toast');
+    app.style.display = 'none';
+    nav.style.display = 'none';
+    toast.style.display = 'none';
+
+    // الانتظار قليلاً لضمان تحميل الخطوط والتنسيقات، ثم الطباعة
+    setTimeout(() => {
+      window.print();
+      
+      // بعد إغلاق نافذة الطباعة، إعادة إظهار الموقع
+      setTimeout(() => {
+        printArea.style.display = 'none';
+        app.style.display = 'block';
+        nav.style.display = 'grid';
+        toast.style.display = 'block';
+      }, 500);
+    }, 300);
+
+  } catch(err) {
+    console.error(err);
+    toast('حدث خطأ أثناء الطباعة');
+  }
 };
 
 function renderAdmin(app){
@@ -419,10 +485,13 @@ function renderAdminContent(){
         <div style="background:var(--bg);padding:8px;border-radius:8px;font-size:13px">
           ${o.items.map(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; return `▪️ ${it.name}${w} × ${it.qty}`; }).join('<br>')}
         </div>
-        <div style="display:flex;gap:6px;margin-top:12px">
+        
+        <!-- أزرار التحديث والطباعة -->
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
           <button class="btn-secondary btn-sm" onclick="updateStatus('${o.id}','preparing')">تحضير</button>
           <button class="btn-secondary btn-sm" onclick="updateStatus('${o.id}','on_the_way')">توصيل</button>
           <button class="btn-primary btn-sm" onclick="updateStatus('${o.id}','done')">إنهاء</button>
+          <button class="btn-secondary btn-sm" style="background:#f1f5f9; border-color:#cbd5e1; color:#0f172a;" onclick="printInvoice('${o.id}')">🖨️ طباعة</button>
         </div>
       </div>`;
     }).join('');
