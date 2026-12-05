@@ -5,87 +5,100 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d97706">
 <title>مطعم السلطان</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
-<!-- مكتبة Puter للمساعد الذكي -->
-<script src="https://js.puter.com/v2/"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
 <style>
-:root{
-  --bg:#fff8ed;--bg-2:#fef3e2;--surface:#fff;--text:#2b1d0e;--muted:#8a6d4a;
-  --primary:#d97706;--gold:#eab308;--border:#f1dfc0;
-  --success:#16a34a;--danger:#dc2626;--warn:#ca8a04;
-  --shadow:0 2px 10px rgba(120,80,20,.08);
-  --radius:14px;--radius-lg:20px;
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --text: #0f172a; --text-muted: #64748b;
+  --primary: #e67e22; --primary-hover: #d35400; --border: #e2e8f0;
+  --danger: #ef4444; --success: #22c55e; --warning: #f59e0b;
+  --radius: 12px; --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#1a1410;--bg-2:#221a13;--surface:#2a2018;--text:#fef3e2;--muted:#b8a185;
-    --primary:#f59e0b;--gold:#fbbf24;--border:#3d2f22;
-    --success:#22c55e;--danger:#ef4444;--warn:#eab308;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a; --surface: #1e293b; --text: #f8fafc; --text-muted: #94a3b8;
+    --border: #334155; --shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
   }
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Tajawal',sans-serif;font-size:16px;overflow-x:hidden}
-#app{max-width:640px;margin:0 auto;padding:16px 16px calc(88px + env(safe-area-inset-bottom,0px));min-height:100vh}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0);z-index:50}
-.nav-btn{background:none;border:none;padding:10px 4px 8px;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;cursor:pointer}
-.nav-btn.active{color:var(--primary)}
-.nav-btn .icon{font-size:22px}
-.badge{position:absolute;top:4px;right:calc(50% - 22px);background:var(--danger);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
-.page-title{font-size:22px;font-weight:800;margin:6px 0 14px}
-.btn-primary{background:var(--primary);color:#fff;border:none;padding:12px 18px;border-radius:var(--radius);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
-.btn-secondary{background:var(--bg-2);color:var(--text);border:1px solid var(--border);padding:12px 18px;border-radius:var(--radius);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
-.btn-large{width:100%;padding:16px;font-size:17px;margin-top:12px}
-.hero{padding:28px 18px;border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--primary) 0%,var(--gold) 100%);color:#fff;margin-bottom:18px}
-.hero h1{margin:0 0 8px;font-size:26px}
-.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-.quick-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-decoration:none;color:var(--text);box-shadow:var(--shadow)}
-.quick-icon{font-size:28px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
-.chip{flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--surface);border:1px solid var(--border);font-family:inherit;font-weight:600;cursor:pointer}
-.chip.active{background:var(--primary);color:#fff}
-.menu-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
-.menu-item-top{display:flex;justify-content:space-between;align-items:center}
-.menu-item .price{color:var(--primary);font-weight:800}
-.add-btn{background:var(--primary);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;margin-top:10px}
-.weights{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-.weight-btn{background:var(--bg-2);border:1px solid var(--border);padding:8px 4px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.cart-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.qty-ctrl button{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg-2);font-size:18px;font-weight:700;cursor:pointer;margin:0 4px}
-.total-row{display:flex;justify-content:space-between;padding:14px 4px;font-size:17px;border-top:2px dashed var(--border);margin:12px 0}
-.order-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-top:10px}
-.order-form label{display:block;margin-bottom:12px;font-size:14px;font-weight:600}
-.order-form input,.order-form textarea{display:block;width:100%;margin-top:6px;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-family:inherit;font-size:15px}
-.loc-status{margin-top:8px;font-size:13px}
-.msg{margin-bottom:10px;padding:10px 14px;border-radius:14px;font-size:14px;white-space:pre-wrap;max-width:85%}
-.msg.user{background:var(--primary);color:#fff;margin-inline-start:auto}
-.msg.assistant{background:var(--bg-2)}
-.chat-messages{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;height:350px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column}
-.chat-input-form{display:flex;gap:8px}
-.chat-input-form input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-family:inherit}
-.chat-input-form button{width:48px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:20px;cursor:pointer}
-.admin-login{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:20px}
-.admin-order{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px;border-right:4px solid var(--primary)}
-.admin-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.admin-actions button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-2);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.admin-actions button.active{background:var(--primary);color:#fff}
-.price-row{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);padding:10px;margin-bottom:8px;border-radius:10px}
-.price-row input{width:100px;padding:8px;border-radius:8px;border:1px solid var(--border);text-align:left}
-.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;opacity:0;transition:opacity .3s;z-index:100;pointer-events:none}
-.toast.show{opacity:1}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Tajawal', sans-serif; font-size: 16px; overflow-x: hidden; }
+#app { max-width: 600px; margin: 0 auto; padding: 16px 16px calc(90px + env(safe-area-inset-bottom)); min-height: 100vh; }
+
+/* Bottom Nav */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); z-index: 50; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+.nav-btn { background: none; border: none; padding: 10px 0; color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.nav-btn.active { color: var(--primary); }
+.nav-btn .icon { font-size: 24px; }
+.badge { position: absolute; top: 6px; right: calc(50% - 24px); background: var(--danger); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 10px; min-width: 18px; text-align: center; font-weight: 800; }
+
+/* Typography & Buttons */
+h2.page-title { font-size: 24px; font-weight: 800; margin: 0 0 16px; }
+.btn-primary { background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: var(--radius); font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; transition: 0.2s; }
+.btn-primary:active { transform: scale(0.98); }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 12px; border-radius: var(--radius); font-family: inherit; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+.btn-sm { padding: 8px 12px; font-size: 14px; border-radius: 8px; width: auto; }
+
+/* Inputs */
+input, textarea, select { width: 100%; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 15px; margin-top: 6px; outline: none; transition: border 0.2s; }
+input:focus, textarea:focus { border-color: var(--primary); }
+label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 12px; }
+
+/* Cards & UI */
+.hero { background: linear-gradient(135deg, var(--primary), #d35400); padding: 32px 20px; border-radius: 20px; color: #fff; margin-bottom: 24px; text-align: center; }
+.hero h1 { margin: 0 0 8px; font-size: 28px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.menu-item { display: flex; justify-content: space-between; align-items: center; }
+.menu-item h3 { margin: 0 0 4px; font-size: 18px; }
+.menu-item .price { color: var(--primary); font-weight: 800; }
+.weights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.weight-btn { background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text); }
+.weight-btn:active { background: var(--primary); color: #fff; }
+
+/* Receipt / Invoice Design */
+.receipt { background: var(--surface); padding: 20px; border-radius: var(--radius); border: 1px dashed var(--primary); position: relative; margin-bottom: 16px; }
+.receipt-header { text-align: center; border-bottom: 2px dashed var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+.receipt-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px; }
+.receipt-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; border-top: 2px dashed var(--border); padding-top: 12px; margin-top: 12px; color: var(--primary); }
+.qty-ctrl { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
+.qty-ctrl button { width: 30px; height: 30px; border: none; background: var(--surface); border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; color: var(--text); box-shadow: var(--shadow); }
+.qty-ctrl span { min-width: 20px; text-align: center; font-weight: 800; }
+
+/* Admin Dashboard Tabs */
+.admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+.admin-tab { background: var(--surface); border: 1px solid var(--border); padding: 10px 16px; border-radius: 20px; font-family: inherit; font-weight: 700; cursor: pointer; color: var(--text-muted); white-space: nowrap; }
+.admin-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.admin-order { border-right: 4px solid var(--primary); }
+.status-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #fff; display: inline-block; margin-bottom: 8px; }
+.status-new { background: var(--danger); }
+.status-preparing { background: var(--warning); }
+.status-on_the_way { background: #3b82f6; }
+.status-done { background: var(--success); }
+
+/* Chat */
+.chat-box { height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 12px; }
+.msg { max-width: 85%; padding: 12px 16px; border-radius: 16px; font-size: 15px; line-height: 1.5; }
+.msg.user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-left-radius: 4px; }
+.msg.assistant { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; border-bottom-right-radius: 4px; }
+.chat-input { display: flex; gap: 8px; }
+.chat-input input { margin: 0; border-radius: 20px; }
+.chat-input button { width: 50px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 20px; cursor: pointer; }
+
+/* Toast */
+#toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 12px 24px; border-radius: 30px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 1000; white-space: nowrap; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(-10px); }
 </style>
 </head>
 <body>
 <main id="app"></main>
 <nav id="bottomnav" class="bottom-nav"></nav>
-<div id="toast" class="toast"></div>
+<div id="toast"></div>
 
-<!-- ربط Firebase -->
+<!-- Firebase -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-  // إعدادات Firebase الخاصة بك
   const firebaseConfig = {
     apiKey: "AIzaSyDjKdlb9TlBD58oH62xx2h2WLuby6HHHY4",
     authDomain: "sultan-restaurant-5e458.firebaseapp.com",
@@ -95,53 +108,53 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:
     appId: "1:1062226362154:web:d62956d9a086afc78fa853"
   };
 
-  // تهيئة Firebase
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-
-  // تصدير الدوال لاستخدامها في السكريبت العادي
-  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, getDocs };
+  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc };
 </script>
 
 <script>
-// ===== المتغيرات الأساسية =====
-const CURRENCY = 'ل.س';
-const WHATSAPP = '963981284178';
-const ADMIN_PASS = 'sultan2024'; // كلمة سر الإدارة
+// ===== الإعدادات الافتراضية =====
+const DEFAULT_CONFIG = {
+  whatsapp: '963981284178',
+  adminPass: 'sultan2024',
+  menu: [
+    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300 },
+    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300 },
+    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350 },
+    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350 },
+    { id:'k_jenah', name:'جناح', category:'kilo', price:1000 },
+    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500 },
+    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000 },
+    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550 },
+    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550 },
+    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270 },
+    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270 },
+    { id:'s_soda', name:'سودا', category:'sandwich', price:270 },
+    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220 }
+  ]
+};
 
 const WEIGHTS = [0.25, 0.5, 1, 1.5, 2];
 const WEIGHT_LABELS = ['ربع', 'نصف', 'كيلو', 'كيلو ونصف', 'كيلوين'];
 const CATEGORIES = [{id:'kilo',label:'الكيلو'},{id:'mansaf',label:'المناسف'},{id:'sandwich',label:'السندويش'}];
 
-// القائمة الافتراضية
-let MENU = [
-  { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300 },
-  { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300 },
-  { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350 },
-  { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350 },
-  { id:'k_jenah', name:'جناح', category:'kilo', price:1000 },
-  { id:'m_farrouj', name:'منسف فروج', category:'mansaf', price:11500 },
-  { id:'m_lahmeh', name:'منسف لحمة', category:'mansaf', price:45000 },
-  { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550 },
-  { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550 },
-  { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270 },
-  { id:'s_soda', name:'سودا', category:'sandwich', price:270 },
-  { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220 }
-];
-
+// ===== حالة التطبيق =====
+let CONFIG = JSON.parse(localStorage.getItem('sultan_config')) || DEFAULT_CONFIG;
 const state = {
   tab: 'home', cart: {}, category: 'kilo', search: '',
   location: null, watchId: null, adminAuthed: false,
-  adminOrders: [], chatMode: 'advisor', chatHistory: [], chatBusy: false
+  adminView: 'orders', adminOrders: [], chatHistory: [], chatBusy: false
 };
 
 // ===== أدوات مساعدة =====
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmt(n){ return Number(n).toLocaleString('en-US') + ' ' + CURRENCY; }
+function fmt(n){ return Number(n).toLocaleString('en-US') + ' ل.س'; }
+function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'), 2500); }
 function cartKey(id,w){ return w!=null ? id+'|'+w : id; }
 function cartEntries(){
   return Object.entries(state.cart).map(([key,e])=>{
-    const item = MENU.find(m=>m.id===e.itemId);
+    const item = CONFIG.menu.find(m=>m.id===e.itemId);
     if(!item) return null;
     const unit = item.price * (e.weight||1);
     return { key, item, weight:e.weight, qty:e.qty, unitPrice:unit, lineTotal:unit*e.qty };
@@ -150,15 +163,37 @@ function cartEntries(){
 function cartTotal(){ return cartEntries().reduce((s,e)=>s+e.lineTotal,0); }
 function cartCount(){ return Object.values(state.cart).reduce((s,e)=>s+e.qty,0); }
 
-let toastTimer;
-function toast(msg){
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>el.classList.remove('show'), 2400);
+// ===== المزامنة مع Firebase للإعدادات =====
+async function initFirebaseSync(){
+  const { db, doc, onSnapshot, setDoc } = window.fireDB;
+  const docRef = doc(db, "settings", "config");
+  
+  onSnapshot(docRef, (docSnap) => {
+    if (docSnap.exists()) {
+      CONFIG = docSnap.data();
+      localStorage.setItem('sultan_config', JSON.stringify(CONFIG));
+      if(state.tab === 'menu' || state.tab === 'admin') render();
+    } else {
+      // إذا كان فارغاً، ارفع الإعدادات الافتراضية
+      setDoc(docRef, DEFAULT_CONFIG);
+    }
+  });
+
+  // الاستماع للطلبات (للأدمن)
+  onSnapshot(window.fireDB.collection(db, "orders"), (snap) => {
+    const orders = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
+    const wasEmpty = state.adminOrders.length === 0;
+    state.adminOrders = orders;
+    if(state.tab === 'admin' && state.adminAuthed && state.adminView === 'orders'){
+      renderAdminContent();
+      if(!wasEmpty && orders.length > 0 && orders[0].status === 'new') {
+        playNotificationSound();
+      }
+    }
+  });
 }
 
-// ===== الرسم والتنقل =====
+// ===== التنقل والواجهة =====
 function renderNav(){
   const tabs = [
     { id:'home', icon:'🏠', label:'الرئيسية' },
@@ -166,8 +201,7 @@ function renderNav(){
     { id:'cart', icon:'🛒', label:'السلة' },
     { id:'assistant', icon:'💬', label:'المساعد' }
   ];
-  const nav = document.getElementById('bottomnav');
-  nav.innerHTML = tabs.map(t=>`
+  document.getElementById('bottomnav').innerHTML = tabs.map(t=>`
     <button class="nav-btn ${state.tab===t.id?'active':''}" onclick="go('${t.id}')">
       <span class="icon">${t.icon}</span><span>${t.label}</span>
       ${t.id==='cart'?`<span id="cart-badge" class="badge" style="display:none">0</span>`:''}
@@ -197,70 +231,103 @@ function render(){
 // ===== الصفحات =====
 function renderHome(app){
   app.innerHTML = `
-    <section class="hero"><h1>مشاوي ومناسف أصيلة</h1><p>من قلب إدلب إلى بيتك</p></section>
-    <div class="quick-grid">
-      <button class="quick-card" onclick="go('menu')"><span class="quick-icon">🍢</span><span>القائمة</span></button>
-      <button class="quick-card" onclick="go('assistant')"><span class="quick-icon">💬</span><span>المساعد</span></button>
-      <button class="quick-card" onclick="go('cart')"><span class="quick-icon">🛒</span><span>السلة</span></button>
-      <a class="quick-card" href="https://wa.me/${WHATSAPP}"><span class="quick-icon">📞</span><span>الدعم</span></a>
+    <section class="hero">
+      <h1>مطعم السلطان 👑</h1>
+      <p style="margin:0;opacity:0.9">أشهى المشاوي والمناسف في إدلب</p>
+    </section>
+    <div class="grid-2">
+      <button class="card" style="border:none;cursor:pointer" onclick="go('menu')"><span style="font-size:32px">🍢</span><br><b style="color:var(--text)">القائمة</b></button>
+      <button class="card" style="border:none;cursor:pointer" onclick="go('assistant')"><span style="font-size:32px">🤖</span><br><b style="color:var(--text)">المساعد</b></button>
+      <button class="card" style="border:none;cursor:pointer" onclick="go('cart')"><span style="font-size:32px">🛒</span><br><b style="color:var(--text)">السلة</b></button>
+      <a href="https://wa.me/${CONFIG.whatsapp}" class="card" style="border:none;text-decoration:none;text-align:center;cursor:pointer"><span style="font-size:32px">📞</span><br><b style="color:var(--text)">اتصل بنا</b></a>
     </div>`;
 }
 
 function renderMenu(app){
-  const cats = CATEGORIES.map(c=>`<button class="chip ${state.category===c.id?'active':''}" onclick="setCat('${c.id}')">${c.label}</button>`).join('');
-  app.innerHTML = `<h2 class="page-title">القائمة</h2><div class="chips">${cats}</div><div id="menu-list"></div>`;
+  const cats = CATEGORIES.map(c=>`<button class="admin-tab ${state.category===c.id?'active':''}" onclick="setCat('${c.id}')">${c.label}</button>`).join('');
+  app.innerHTML = `<h2 class="page-title">قائمة الطعام</h2><div class="admin-tabs">${cats}</div><div id="menu-list"></div>`;
   renderMenuList();
 }
 function setCat(c){ state.category = c; render(); }
 function renderMenuList(){
   const list = document.getElementById('menu-list');
-  const items = MENU.filter(m=>m.category===state.category);
+  const items = CONFIG.menu.filter(m=>m.category===state.category);
   list.innerHTML = items.map(item=>{
     const isKilo = item.category==='kilo';
-    const weightBtns = isKilo ? `<div class="weights">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>` 
-                              : `<button class="add-btn" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
-    return `<div class="menu-item"><div class="menu-item-top"><h3>${esc(item.name)}</h3><span class="price">${fmt(item.price)}${isKilo?'/ك':''}</span></div>${weightBtns}</div>`;
+    const weightBtns = isKilo ? `<div class="weights-grid">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>` 
+                              : `<button class="btn-primary btn-sm" style="margin-top:12px" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
+    return `<div class="card menu-item" style="flex-direction:column;align-items:stretch">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <h3>${esc(item.name)}</h3>
+                <span class="price">${fmt(item.price)}${isKilo?' / ك':''}</span>
+              </div>
+              ${weightBtns}
+            </div>`;
   }).join('');
 }
 function addToCart(id, w){
   const key = cartKey(id, w);
   if(state.cart[key]) state.cart[key].qty++;
   else state.cart[key] = { itemId:id, weight:w, qty:1 };
-  updateBadge(); toast('أُضيف للسلة');
+  updateBadge(); toast('تمت الإضافة للسلة');
 }
 
 function renderCart(app){
   const items = cartEntries();
-  if(items.length === 0){ app.innerHTML = `<h2 class="page-title">السلة</h2><p style="text-align:center;padding:30px">السلة فارغة</p><button class="btn-primary btn-large" onclick="go('menu')">تصفح القائمة</button>`; return; }
+  if(items.length === 0){ app.innerHTML = `<h2 class="page-title">السلة</h2><div class="card" style="text-align:center;padding:40px 20px"><p>سلتك فارغة</p><button class="btn-primary" onclick="go('menu')">تصفح القائمة</button></div>`; return; }
   
-  const html = items.map(it=>`<div class="cart-item"><div><h3>${esc(it.item.name)} ${it.weight?`(${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})`:''}</h3><span>${fmt(it.unitPrice)} × ${it.qty}</span></div><div class="qty-ctrl"><button onclick="changeQty('${it.key}',-1)">−</button><span>${it.qty}</span><button onclick="changeQty('${it.key}',1)">+</button></div></div>`).join('');
-  
-  app.innerHTML = `<h2 class="page-title">السلة</h2>${html}<div class="total-row"><span>الإجمالي</span><strong>${fmt(cartTotal())}</strong></div>
-  <form class="order-form" id="order-form">
-    <label>الاسم *<input type="text" name="name" required></label>
-    <label>الهاتف *<input type="tel" name="phone" required></label>
-    <label>الموقع<button type="button" class="btn-secondary" id="loc-btn" style="margin-top:6px">📍 حدد موقعي</button><div id="loc-status" class="loc-status"></div><input type="url" name="location_url" placeholder="أو الصق رابط الموقع"></label>
-    <label>العنوان / أقرب معلم *<textarea name="address" required rows="2"></textarea></label>
-    <button type="submit" class="btn-primary btn-large">إرسال الطلب عبر واتساب</button>
+  const receiptHtml = items.map(it=>{
+    const wLabel = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : '';
+    return `<div class="receipt-item" style="align-items:center">
+              <div>
+                <b>${esc(it.item.name)}${wLabel}</b><br>
+                <small style="color:var(--text-muted)">${fmt(it.unitPrice)} × ${it.qty}</small>
+              </div>
+              <div class="qty-ctrl">
+                <button onclick="changeQty('${it.key}',-1)">−</button>
+                <span>${it.qty}</span>
+                <button onclick="changeQty('${it.key}',1)">+</button>
+              </div>
+              <div style="font-weight:800">${fmt(it.lineTotal)}</div>
+            </div>`;
+  }).join('');
+
+  app.innerHTML = `<h2 class="page-title">الفاتورة</h2>
+  <div class="receipt">
+    <div class="receipt-header"><h3 style="margin:0">مطعم السلطان</h3><small>فاتورة طلب</small></div>
+    ${receiptHtml}
+    <div class="receipt-total"><span>الإجمالي</span><span>${fmt(cartTotal())}</span></div>
+  </div>
+
+  <form class="card" id="order-form">
+    <h3 style="margin-top:0">بيانات التوصيل</h3>
+    <label>الاسم <input type="text" name="name" required placeholder="اسمك الكريم"></label>
+    <label>رقم الهاتف <input type="tel" name="phone" required placeholder="09xxxxxxxx"></label>
+    <label>العنوان / أقرب معلم <textarea name="address" required rows="2" placeholder="اكتب العنوان بالتفصيل..."></textarea></label>
+    <label>الموقع (اختياري)
+      <button type="button" class="btn-secondary" onclick="startLoc()" style="margin-bottom:8px">📍 تحديد موقعي تلقائياً</button>
+      <div id="loc-status" style="font-size:12px;color:var(--primary)"></div>
+      <input type="url" name="location_url" placeholder="أو الصق رابط الموقع من خرائط جوجل">
+    </label>
+    <button type="submit" class="btn-primary" style="margin-top:12px">تأكيد الطلب وإرسال واتساب</button>
   </form>`;
-  document.getElementById('loc-btn').onclick = startLoc;
   document.getElementById('order-form').onsubmit = submitOrder;
 }
 function changeQty(k, d){ state.cart[k].qty += d; if(state.cart[k].qty <= 0) delete state.cart[k]; render(); }
 
 function startLoc(){
   const st = document.getElementById('loc-status');
-  if(!navigator.geolocation) return st.innerHTML = '<span style="color:red">المتصفح لا يدعم الموقع</span>';
-  st.textContent = 'جاري التحديد...';
+  if(!navigator.geolocation) return st.innerHTML = 'المتصفح لا يدعم الموقع';
+  st.textContent = 'جاري تحديد الموقع...';
   state.watchId = navigator.geolocation.watchPosition(
     pos => {
       const acc = pos.coords.accuracy;
       state.location = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc };
-      st.innerHTML = `<span style="color:${acc<=30?'green':'red'}">الدقة: ${Math.round(acc)} م</span> <a href="https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}" target="_blank">خريطة</a>`;
-      if(acc <= 15 && state.watchId){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; st.innerHTML += ' ✅'; }
+      st.innerHTML = `✅ تم التحديد (دقة ${Math.round(acc)} م)`;
+      if(acc <= 20 && state.watchId){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
     },
-    err => st.innerHTML = '<span style="color:red">تعذر التحديد. يرجى السماح بالوصول.</span>',
-    { enableHighAccuracy:true, maximumAge:0, timeout:18000 }
+    err => st.innerHTML = '❌ تعذر التحديد. يرجى لصق الرابط يدوياً.',
+    { enableHighAccuracy:true, maximumAge:0, timeout:15000 }
   );
 }
 
@@ -271,7 +338,6 @@ async function submitOrder(e){
   const fd = new FormData(form);
   
   if(cartEntries().length === 0) return toast('السلة فارغة');
-  
   btn.disabled = true; btn.textContent = 'جاري الإرسال...';
   
   const payload = {
@@ -279,7 +345,6 @@ async function submitOrder(e){
     phone: fd.get('phone'),
     address: fd.get('address'),
     location_url: state.location ? `https://maps.google.com/?q=${state.location.lat},${state.location.lng}` : fd.get('location_url'),
-    location_accuracy: state.location ? state.location.acc : null,
     items: cartEntries().map(it=>({ name:it.item.name, qty:it.qty, weight:it.weight, total:it.lineTotal })),
     total: cartTotal(),
     status: 'new',
@@ -287,35 +352,39 @@ async function submitOrder(e){
   };
 
   try {
-    // 1. الحفظ في Firebase
-    const { db, collection, addDoc } = window.fireDB;
-    await addDoc(collection(db, "orders"), payload);
+    await window.fireDB.addDoc(window.fireDB.collection(window.fireDB.db, "orders"), payload);
 
-    // 2. فتح واتساب
-    let text = `🍖 *طلب جديد*\n👤 ${payload.customer_name}\n📞 ${payload.phone}\n\n`;
-    payload.items.forEach(it => text += `• ${it.name} × ${it.qty}\n`);
-    text += `\n💰 *الإجمالي: ${fmt(payload.total)}*\n📍 ${payload.address}`;
-    if(payload.location_url) text += `\n🗺️ ${payload.location_url}`;
+    // تجهيز رسالة الواتساب الاحترافية مع الوزن
+    let text = `🍖 *طلب جديد - مطعم السلطان*\n`;
+    text += `👤 *الاسم:* ${payload.customer_name}\n📞 *الهاتف:* ${payload.phone}\n\n📝 *الطلبات:*\n`;
     
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
+    payload.items.forEach(it => {
+      const wLabel = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : '';
+      text += `▪️ ${it.name}${wLabel} × ${it.qty} = ${fmt(it.total)}\n`;
+    });
+    
+    text += `\n💰 *الإجمالي: ${fmt(payload.total)}*\n📍 *العنوان:* ${payload.address}`;
+    if(payload.location_url) text += `\n🗺️ *الموقع:* ${payload.location_url}`;
+    
+    window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
 
     toast('تم إرسال الطلب بنجاح!');
     state.cart = {}; state.location = null;
     setTimeout(()=>go('home'), 1000);
   } catch(err){
-    console.error(err);
-    toast('حدث خطأ أثناء الحفظ، لكن يمكنك الإرسال عبر واتساب.');
+    toast('حدث خطأ في الاتصال، يرجى المحاولة.');
   } finally {
-    btn.disabled = false; btn.textContent = 'إرسال الطلب عبر واتساب';
+    btn.disabled = false; btn.textContent = 'تأكيد الطلب وإرسال واتساب';
   }
 }
 
-// ===== المساعد =====
+// ===== المساعد المحلي الذكي =====
 function renderAssistant(app){
   app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
-    <div class="chat-messages" id="chat-box"><div class="msg assistant">مرحباً! كيف أساعدك اليوم؟</div></div>
-    <form class="chat-input-form" id="chat-form"><input type="text" id="chat-input" placeholder="اكتب رسالتك..."><button type="submit">➤</button></form>`;
-  document.getElementById('chat-form').onsubmit = async (e)=>{
+    <div class="chat-box" id="chat-box"><div class="msg assistant">مرحباً بك في مطعم السلطان! أنا مساعدك الذكي. أخبرني بعدد الأشخاص والميزانية وسأقترح لك وجبة، أو اسألني عن مشكلة في الموقع.</div></div>
+    <form class="chat-input" id="chat-form"><input type="text" id="chat-input" placeholder="اكتب رسالتك هنا..."><button type="submit">➤</button></form>`;
+  
+  document.getElementById('chat-form').onsubmit = (e)=>{
     e.preventDefault();
     if(state.chatBusy) return;
     const inp = document.getElementById('chat-input');
@@ -325,70 +394,206 @@ function renderAssistant(app){
     box.innerHTML += `<div class="msg user">${esc(txt)}</div>`;
     box.scrollTop = box.scrollHeight;
     
-    state.chatBusy = true;
-    try {
-      const menuText = MENU.map(m=>`${m.name}: ${m.price}`).join('\n');
-      const prompt = `أنت مستشار وجبات في مطعم السلطان. القائمة:\n${menuText}\nأجب باختصار بالعربية.`;
-      const res = await puter.ai.chat([{role:'system', content:prompt}, {role:'user', content:txt}]);
-      box.innerHTML += `<div class="msg assistant">${esc(res.message.content[0].text || res)}</div>`;
-    } catch {
-      box.innerHTML += `<div class="msg assistant">عذراً، حدث خطأ. راسلنا على واتساب.</div>`;
-    }
-    state.chatBusy = false;
-    box.scrollTop = box.scrollHeight;
+    setTimeout(() => {
+      const reply = askLocalAI(txt);
+      box.innerHTML += `<div class="msg assistant">${esc(reply)}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }, 600);
   };
 }
 
-// ===== الإدارة =====
+// محرك الذكاء الاصطناعي المحلي (بدون تسجيل دخول)
+function askLocalAI(msg) {
+  const m = msg.toLowerCase();
+  
+  // 1. الدعم الفني (GPS والطلب)
+  if (m.includes('موقع') || m.includes('gps') || m.includes('خريطة')) {
+    return "لتحديد موقعك: تأكد من تفعيل GPS في جوالك، ثم اضغط على 'تحديد موقعي تلقائياً' في السلة واسمح للمتصفح بالوصول. إذا لم يعمل، يمكنك لصق رابط موقعك من خرائط جوجل في الحقل المخصص.";
+  }
+  if (m.includes('تأخير') || m.includes('وين طلبي') || m.includes('تأخر')) {
+    return `يمكنك مراسلة الإدارة مباشرة على الواتساب على الرقم ${CONFIG.whatsapp} للاستفسار عن طلبك، وسيتم الرد عليك فوراً.`;
+  }
+  if (m.includes('ازا') || m.includes('طلب') || m.includes('سلة')) {
+    return "للطلب: اذهب إلى القائمة، أضف الأصناف، ثم اضغط على السلة واملأ بياناتك واضغط إرسال. سيتم حفظ الطلب لدينا وفتح الواتساب لإرسال التفاصيل.";
+  }
+
+  // 2. مستشار الوجبات (استخراج الأرقام للشخصيات والميزانية)
+  let people = null;
+  let budget = null;
+  
+  const peopleMatch = m.match(/(\d+)\s*(شخص|اشخاص|أشخاص|نفر|فرد)/);
+  if (peopleMatch) people = parseInt(peopleMatch[1]);
+  if (m.includes('شخصين') || m.includes('تنين') || m.includes('2')) people = 2;
+  if (m.includes('ثلاث') || m.includes('3')) people = 3;
+  if (m.includes('اربعة') || m.includes('أربعة') || m.includes('4')) people = 4;
+
+  const budgetMatch = m.match(/(\d{3,})/g);
+  if (budgetMatch) {
+    // تجاهل رقم الأشخاص إذا تم التقاطه كـ Budget
+    const nums = budgetMatch.map(Number).filter(n => n !== people);
+    if (nums.length > 0) budget = Math.max(...nums);
+  }
+
+  if (people || budget || m.includes('اقتراح') || m.includes('بدي اكل') || m.includes('شو تنصحني')) {
+    if (!people) people = 2; // افتراضي
+    let suggestion = `لـ ${people} أشخاص، أقترح عليك:\n`;
+    
+    if (people <= 2) {
+      suggestion += "▪️ نصف كيلو شيش طاووق (675 ل.س)\n▪️ نصف كيلو كباب خاروف (650 ل.س)\n";
+      suggestion += "\n(الكيلو يكفي 3-4 أشخاص، لذا النصف يكفي 2).";
+    } else if (people <= 4) {
+      suggestion += "▪️ كيلو شيش طاووق (1350 ل.س)\n▪️ أو كيلو مشاوي مشكلة (1350 ل.س)\n";
+    } else {
+      suggestion += "▪️ منسف فروج كامل (يكفي 4 أشخاص) (11500 ل.س)\n▪️ + كيلو شيش طاووق إضافي (1350 ل.س)\n";
+    }
+    
+    if (budget) {
+      if (budget < 1000) suggestion += "\n⚠️ ميزانيتك محدودة، يمكنك طلب سندويشات (شيش أو كباب) بـ 270-550 ل.س للحبة.";
+      else suggestion += `\n💰 هذه الوجبات تناسب ميزانيتك (${budget} ل.س) تقريباً.`;
+    }
+    return suggestion;
+  }
+
+  return "أهلاً بك! أنا مساعد مطعم السلطان الذكي. يمكنك سؤالي عن:\n1. اقتراح وجبات (مثال: 'بدي وجبة لـ 3 أشخاص').\n2. حل مشاكل الموقع والـ GPS.\n3. الاستفسار عن الطلبات.";
+}
+
+// ===== لوحة الإدارة (Dashboard) =====
 function renderAdmin(app){
   if(!state.adminAuthed){
-    app.innerHTML = `<h2 class="page-title">الإدارة</h2><div class="admin-login"><input type="password" id="pass" placeholder="كلمة المرور"><button class="btn-primary btn-large" onclick="checkPass()">دخول</button></div>`;
+    app.innerHTML = `<h2 class="page-title">لوحة الإدارة</h2><div class="card"><input type="password" id="pass" placeholder="كلمة المرور"><button class="btn-primary" style="margin-top:12px" onclick="checkPass()">دخول</button></div>`;
     return;
   }
   
-  if(Notification.permission === "default") Notification.requestPermission();
+  app.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 class="page-title" style="margin:0">لوحة التحكم</h2>
+      <button class="btn-secondary btn-sm" onclick="enableNotifications()">🔔 التنبيهات</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab ${state.adminView==='orders'?'active':''}" onclick="setAdminView('orders')">الطلبات</button>
+      <button class="admin-tab ${state.adminView==='dashboard'?'active':''}" onclick="setAdminView('dashboard')">الإحصائيات</button>
+      <button class="admin-tab ${state.adminView==='settings'?'active':''}" onclick="setAdminView('settings')">الإعدادات</button>
+    </div>
+    <div id="admin-content"></div>`;
+  renderAdminContent();
+}
 
-  app.innerHTML = `<h2 class="page-title">الطلبات الحية</h2><div id="orders-list">جاري التحميل...</div>`;
-  
-  // ربط الاستماع المباشر لـ Firebase
-  const { db, collection, onSnapshot } = window.fireDB;
-  let isFirstRun = true;
-  
-  onSnapshot(collection(db, "orders"), (snap) => {
-    const orders = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
-    const list = document.getElementById('orders-list');
-    if(!list) return;
+function setAdminView(v){ state.adminView = v; renderAdmin(document.getElementById('app')); }
+
+function renderAdminContent(){
+  const c = document.getElementById('admin-content');
+  if(!c) return;
+  if(state.adminView === 'orders') {
+    if(state.adminOrders.length === 0) { c.innerHTML = '<div class="card">لا توجد طلبات بعد.</div>'; return; }
     
-    if(!isFirstRun && orders.length > 0 && orders[0].status === 'new'){
-      // إشعار صوتي ومكتوب
-      new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{});
-      if(Notification.permission === "granted") new Notification("طلب جديد!", { body: orders[0].customer_name });
-    }
-    isFirstRun = false;
-
-    list.innerHTML = orders.map(o=>`
-      <div class="admin-order">
-        <h3>${esc(o.customer_name)} - ${fmt(o.total)}</h3>
-        <p>${esc(o.phone)} | ${esc(o.address)}</p>
-        <div class="admin-actions">
-          ${['new','preparing','on_the_way','done'].map(s=>`<button class="${o.status===s?'active':''}" onclick="updateStatus('${o.id}', '${s}')">${s}</button>`).join('')}
+    c.innerHTML = state.adminOrders.map(o=>{
+      const date = new Date(o.createdAt).toLocaleTimeString('ar-EG');
+      return `<div class="card admin-order">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="status-badge status-${o.status}">${o.status === 'new' ? 'جديد 🔴' : o.status === 'preparing' ? 'قيد التحضير' : o.status === 'on_the_way' ? 'في الطريق' : 'مكتمل'}</span>
+          <small style="color:var(--text-muted)">${date}</small>
         </div>
-      </div>`).join('');
-  });
+        <h3 style="margin:0 0 4px">${esc(o.customer_name)} - ${fmt(o.total)}</h3>
+        <p style="margin:0 0 8px;font-size:14px;color:var(--text-muted)">📞 ${esc(o.phone)} | 📍 ${esc(o.address)}</p>
+        ${o.location_url ? `<a href="${esc(o.location_url)}" target="_blank" style="font-size:12px;color:var(--primary)">فتح الموقع على الخريطة 🗺️</a>` : ''}
+        
+        <div style="margin-top:12px;background:var(--bg);padding:8px;border-radius:8px;font-size:13px">
+          ${o.items.map(it => {
+            const wLabel = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : '';
+            return `▪️ ${it.name}${wLabel} × ${it.qty}`;
+          }).join('<br>')}
+        </div>
+        
+        <div style="display:flex;gap:6px;margin-top:12px">
+          <button class="btn-secondary btn-sm" onclick="updateStatus('${o.id}','preparing')">تحضير</button>
+          <button class="btn-secondary btn-sm" onclick="updateStatus('${o.id}','on_the_way')">توصيل</button>
+          <button class="btn-primary btn-sm" onclick="updateStatus('${o.id}','done')">إنهاء</button>
+        </div>
+      </div>`;
+    }).join('');
+  } 
+  else if (state.adminView === 'dashboard') {
+    const totalSales = state.adminOrders.reduce((sum, o) => sum + o.total, 0);
+    const newOrders = state.adminOrders.filter(o => o.status === 'new').length;
+    const doneOrders = state.adminOrders.filter(o => o.status === 'done').length;
+    
+    c.innerHTML = `
+      <div class="grid-2">
+        <div class="card" style="text-align:center"><h3>${state.adminOrders.length}</h3><small>إجمالي الطلبات</small></div>
+        <div class="card" style="text-align:center;color:var(--primary)"><h3>${fmt(totalSales)}</h3><small>إجمالي المبيعات</small></div>
+        <div class="card" style="text-align:center;color:var(--danger)"><h3>${newOrders}</h3><small>طلبات جديدة</small></div>
+        <div class="card" style="text-align:center;color:var(--success)"><h3>${doneOrders}</h3><small>طلبات مكتملة</small></div>
+      </div>`;
+  }
+  else if (state.adminView === 'settings') {
+    c.innerHTML = `
+      <div class="card">
+        <h3 style="margin-top:0">إعدادات المتجر</h3>
+        <label>رقم الواتساب <input type="text" id="set-wa" value="${CONFIG.whatsapp}"></label>
+        <label>كلمة مرور الإدارة <input type="text" id="set-pass" value="${CONFIG.adminPass}"></label>
+        <button class="btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">تعديل الأسعار</h3>
+        ${CONFIG.menu.map(m => `<label>${esc(m.name)} <input type="number" id="price-${m.id}" value="${m.price}"></label>`).join('')}
+        <button class="btn-primary" onclick="savePrices()">حفظ الأسعار</button>
+      </div>`;
+  }
 }
 
 function checkPass(){
-  if(document.getElementById('pass').value === ADMIN_PASS){ state.adminAuthed = true; render(); }
+  if(document.getElementById('pass').value === CONFIG.adminPass){ state.adminAuthed = true; render(); }
   else toast('كلمة مرور خاطئة');
 }
 
 async function updateStatus(id, status){
-  const { db, doc, updateDoc } = window.fireDB;
-  await updateDoc(doc(db, "orders", id), { status });
+  await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status });
+  toast('تم تحديث الحالة');
 }
 
-// التشغيل
-window.onload = () => {
+async function saveSettings(){
+  const newWa = document.getElementById('set-wa').value;
+  const newPass = document.getElementById('set-pass').value;
+  CONFIG.whatsapp = newWa;
+  CONFIG.adminPass = newPass;
+  await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG);
+  toast('تم حفظ الإعدادات');
+}
+
+async function savePrices(){
+  const newMenu = CONFIG.menu.map(m => {
+    const val = parseFloat(document.getElementById(`price-${m.id}`).value);
+    return { ...m, price: isNaN(val) ? m.price : val };
+  });
+  CONFIG.menu = newMenu;
+  await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG);
+  toast('تم حفظ الأسعار بنجاح');
+}
+
+// ===== الإشعارات =====
+function enableNotifications(){
+  if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات');
+  Notification.requestPermission().then(perm => {
+    if(perm === 'granted') {
+      playNotificationSound();
+      toast('تم تفعيل التنبيهات بنجاح');
+    }
+  });
+}
+
+function playNotificationSound(){
+  // صوت تنبيه
+  const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+  audio.play().catch(()=>console.log('الصوت يحتاج تفاعل من المستخدم'));
+  
+  if(Notification.permission === "granted") {
+    new Notification("طلب جديد!", { body: "وصل طلب جديد إلى مطعم السلطان.", icon: "https://cdn-icons-png.flaticon.com/512/3075/3075977.png" });
+  }
+}
+
+// ===== التشغيل =====
+window.onload = async () => {
+  initFirebaseSync();
   if(location.hash === '#admin'){ state.tab = 'admin'; }
   render();
 };
