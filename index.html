@@ -128,7 +128,7 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   let messaging;
-  try { messaging = getMessaging(app); } catch(e) { console.log("الإشعارات غير مدعومة في هذا المتصفح", e); }
+  try { messaging = getMessaging(app); } catch(e) { console.log("الإشعارات غير مدعومة", e); }
   
   window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, messaging, getToken };
 </script>
@@ -431,7 +431,6 @@ window.printInvoice = async function(orderId) {
     const logoHtml = CONFIG.logo ? `<img src="${CONFIG.logo}" style="height: 70px; max-width: 200px; object-fit: contain;">` : 
       `<svg width="60" height="60" viewBox="0 0 24 24" fill="#e67e22"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z" /></svg>`;
       
-    // 🟢 تحسين العلامة المائية: أكبر، أوضح، وبخلفية النص
     const watermarkHtml = CONFIG.logo ? `
         <div style="position:absolute; top:0; left:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; z-index: 0; pointer-events: none; overflow: hidden;">
             <img src="${CONFIG.logo}" style="width: 80%; max-width: 600px; opacity: 0.08; filter: grayscale(100%); transform: rotate(-15deg);">
@@ -554,13 +553,13 @@ function renderAdminContent(){
         <h3 style="margin:0 0 4px">${esc(o.customer_name)} - ${fmt(o.total)} ${o.promo ? `<small style="color:var(--success)">(${o.promo})</small>` : ''}</h3>
         <p style="margin:0 0 8px;font-size:14px;color:var(--text-muted)"><i class="fa-solid fa-phone"></i> ${esc(o.phone)} | <i class="fa-solid fa-location-dot"></i> ${esc(o.address)}</p>
         
-        <!-- 🟢 زر عرض موقع العميل GPS -->
-        ${o.location_url ? `
         <div style="margin-bottom: 8px;">
+        ${o.location_url ? `
             <a href="${esc(o.location_url)}" target="_blank" class="btn-secondary btn-sm" style="display:inline-flex; color:var(--primary); border-color:var(--primary); text-decoration:none; padding:6px 12px; font-size:12px; gap:6px;">
                 <i class="fa-solid fa-map-location-dot"></i> عرض موقع العميل على الخريطة (GPS)
             </a>
-        </div>` : ''}
+        ` : ''}
+        </div>
 
         <div style="background:var(--bg);padding:12px;border-radius:8px;font-size:14px">
           ${o.items.map(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; return `▪️ ${it.name}${w} × ${it.qty}`; }).join('<br>')}
@@ -728,4 +727,128 @@ window.uploadLogo = async function(input) {
         try {
             const base64 = await compressImage(input.files[0], 300);
             CONFIG.logo = base64;
- 
+            await saveConfig();
+            toast('تم حفظ الشعار بنجاح!');
+            renderAdminContent();
+        } catch(e) { toast('خطأ في معالجة الشعار'); }
+    }
+}
+
+window.removeLogo = async function() {
+    if(confirm('هل تريد إزالة الشعار الحالي؟')) {
+        CONFIG.logo = null;
+        await saveConfig(); renderAdminContent(); toast('تمت إزالة الشعار');
+    }
+}
+
+window.uploadIcon = async function(key, input) {
+    if (input.files && input.files[0]) {
+        toast('جاري معالجة الأيقونة...');
+        try {
+            const base64 = await compressImage(input.files[0], 64);
+            if(!CONFIG.icons) CONFIG.icons = {};
+            CONFIG.icons[key] = base64;
+            await saveConfig();
+            toast('تم تحديث الأيقونة!');
+            renderAdminContent();
+        } catch(e) { toast('خطأ في معالجة الأيقونة'); }
+    }
+}
+
+window.previewAddImage = async function(input) {
+    if (input.files && input.files[0]) {
+        const preview = document.getElementById('new-img-preview');
+        preview.style.display = 'block';
+        preview.src = URL.createObjectURL(input.files[0]);
+        try {
+            const base64 = await compressImage(input.files[0], 400);
+            document.getElementById('new-img-base64').value = base64;
+        } catch(e) { toast('خطأ في معالجة الصورة'); }
+    }
+}
+
+window.changeItemImage = async function(id, input) {
+    if (input.files && input.files[0]) {
+        toast('جاري معالجة الصورة...');
+        try {
+            const base64 = await compressImage(input.files[0], 400);
+            const it = CONFIG.menu.find(m=>m.id===id);
+            if (it) { it.image = base64; await saveConfig(); toast('تم تحديث الصورة بنجاح!'); renderAdminContent(); }
+        } catch(e) { toast('خطأ في معالجة الصورة'); }
+    }
+}
+
+async function addNewItem(){ 
+  const name = document.getElementById('new-name').value; const cat = document.getElementById('new-cat').value; const price = parseFloat(document.getElementById('new-price').value); const image = document.getElementById('new-img-base64').value || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png';
+  if(!name || !price) return toast('املأ البيانات'); 
+  CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price, image }); 
+  await saveConfig(); renderAdminContent(); toast('تمت الإضافة'); 
+  document.getElementById('new-name').value = ''; document.getElementById('new-price').value = ''; document.getElementById('new-img-file').value = ''; document.getElementById('new-img-preview').style.display = 'none'; document.getElementById('new-img-base64').value = '';
+}
+
+async function updateItem(id, field, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ it[field] = field==='price' ? parseFloat(val) : val; await saveConfig(); toast('تم التعديل'); } }
+async function deleteItem(id){ if(confirm('هل أنت متأكد من الحذف؟')){ CONFIG.menu = CONFIG.menu.filter(m=>m.id!==id); await saveConfig(); renderAdminContent(); toast('تم الحذف'); } }
+
+async function addPromo() {
+  const code = document.getElementById('new-promo-code').value.trim().toUpperCase(); const disc = parseFloat(document.getElementById('new-promo-disc').value);
+  if(!code || !disc) return toast('املأ بيانات الكوبون'); if(!CONFIG.promos) CONFIG.promos = [];
+  CONFIG.promos.push({ code, discount: disc }); await saveConfig(); renderAdminContent(); toast('تم إضافة الكوبون');
+}
+async function deletePromo(index) { CONFIG.promos.splice(index, 1); await saveConfig(); renderAdminContent(); toast('تم حذف الكوبون'); }
+
+window.toggleNotifications = async function() {
+  if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات');
+  if (state.notificationsEnabled) {
+    state.notificationsEnabled = false; localStorage.setItem('notifsEnabled', 'false'); toast('تم كتم الإشعارات'); render();
+  } else {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      state.notificationsEnabled = true; localStorage.setItem('notifsEnabled', 'true'); toast('تم تفعيل الإشعارات بنجاح!');
+      try { await window.fireDB.getToken(window.fireDB.messaging, { vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI' }); } catch(e) {}
+    } else { toast('يرجى السماح بالإشعارات من إعدادات المتصفح'); }
+    render();
+  }
+};
+
+function renderAssistant(app){
+  app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
+    <div class="chat-box" id="chat-box" style="height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px">
+      <div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">مرحباً بك! أنا مساعدك الذكي. أخبرني بعدد الأشخاص والميزانية وسأقترح لك وجبة، أو اسألني عن مشكلة في الموقع.</div>
+    </div>
+    <form class="chat-input" id="chat-form" style="display:flex;gap:8px">
+      <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا..." style="flex:1;border-radius:20px;margin:0">
+      <button type="submit" style="width:50px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:20px"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>`;
+  document.getElementById('chat-form').onsubmit = (e)=>{
+    e.preventDefault(); const inp = document.getElementById('chat-input'); const txt = inp.value.trim(); if(!txt) return; inp.value = '';
+    const box = document.getElementById('chat-box'); box.innerHTML += `<div class="msg user" style="align-self:flex-end;background:var(--primary);color:#fff;padding:10px 14px;border-radius:12px;max-width:80%">${esc(txt)}</div>`;
+    box.scrollTop = box.scrollHeight;
+    setTimeout(() => { const reply = askLocalAI(txt); box.innerHTML += `<div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">${esc(reply)}</div>`; box.scrollTop = box.scrollHeight; }, 600);
+  };
+}
+
+function askLocalAI(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('موقع') || m.includes('gps')) return "لتحديد موقعك: تأكد من تفعيل GPS، ثم اضغط على 'تحديد موقعي' في السلة واسمح للمتصفح بالوصول.";
+  if (m.includes('تأخير') || m.includes('وين طلبي')) return `يمكنك مراسلة الإدارة على الواتساب ${CONFIG.whatsapp} للاستفسار، أو تتبع طلبك من قسم 'طلباتي'.`;
+  let people = null, budget = null;
+  const peopleMatch = m.match(/(\d+)\s*(شخص|اشخاص|أشخاص|نفر)/); if (peopleMatch) people = parseInt(peopleMatch[1]);
+  if (m.includes('شخصين') || m.includes('تنين') || m.includes('2')) people = 2;
+  const budgetMatch = m.match(/(\d{3,})/g); if (budgetMatch) { const nums = budgetMatch.map(Number).filter(n => n !== people); if (nums.length > 0) budget = Math.max(...nums); }
+  if (people || budget || m.includes('اقتراح') || m.includes('بدي اكل')) {
+    if (!people) people = 2;
+    let s = `لـ ${people} أشخاص، أقترح عليك:\n`;
+    if (people <= 2) s += "▪️ نصف كيلو شيش طاووق\n▪️ نصف كيلو كباب خاروف\n\n(الكيلو يكفي 3-4 أشخاص).";
+    else if (people <= 4) s += "▪️ كيلو شيش طاووق\n▪️ أو كيلو مشاوي مشكلة";
+    else s += "▪️ منسف فروج كامل (يكفي 4 أشخاص)\n▪️ + كيلو شيش طاووق إضافي";
+    if (budget) s += budget < 1000 ? "\n⚠️ ميزانيتك محدودة، جرب السندويشات (270-550 ل.س)." : `\n💰 تناسب ميزانيتك (${budget} ل.س).`;
+    return s;
+  }
+  return "أهلاً بك! يمكنك سؤالي عن: اقتراح وجبات، حل مشاكل GPS، أو الاستفسار عن الطلبات.";
+}
+
+window.onload = async () => { initFirebaseSync(); if(location.hash === '#admin'){ state.tab = 'admin'; } render(); };
+window.addEventListener('hashchange', () => { if(location.hash === '#admin'){ state.tab = 'admin'; render(); } });
+</script>
+</body>
+</html>
