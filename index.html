@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d97706">
+<title>مطعم السلطان</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<!-- مكتبة Puter للمساعد الذكي -->
+<script src="https://js.puter.com/v2/"></script>
+
+<style>
+:root{
+  --bg:#fff8ed;--bg-2:#fef3e2;--surface:#fff;--text:#2b1d0e;--muted:#8a6d4a;
+  --primary:#d97706;--gold:#eab308;--border:#f1dfc0;
+  --success:#16a34a;--danger:#dc2626;--warn:#ca8a04;
+  --shadow:0 2px 10px rgba(120,80,20,.08);
+  --radius:14px;--radius-lg:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1410;--bg-2:#221a13;--surface:#2a2018;--text:#fef3e2;--muted:#b8a185;
+    --primary:#f59e0b;--gold:#fbbf24;--border:#3d2f22;
+    --success:#22c55e;--danger:#ef4444;--warn:#eab308;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Tajawal',sans-serif;font-size:16px;overflow-x:hidden}
+#app{max-width:640px;margin:0 auto;padding:16px 16px calc(88px + env(safe-area-inset-bottom,0px));min-height:100vh}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0);z-index:50}
+.nav-btn{background:none;border:none;padding:10px 4px 8px;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;cursor:pointer}
+.nav-btn.active{color:var(--primary)}
+.nav-btn .icon{font-size:22px}
+.badge{position:absolute;top:4px;right:calc(50% - 22px);background:var(--danger);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+.page-title{font-size:22px;font-weight:800;margin:6px 0 14px}
+.btn-primary{background:var(--primary);color:#fff;border:none;padding:12px 18px;border-radius:var(--radius);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.btn-secondary{background:var(--bg-2);color:var(--text);border:1px solid var(--border);padding:12px 18px;border-radius:var(--radius);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-large{width:100%;padding:16px;font-size:17px;margin-top:12px}
+.hero{padding:28px 18px;border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--primary) 0%,var(--gold) 100%);color:#fff;margin-bottom:18px}
+.hero h1{margin:0 0 8px;font-size:26px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.quick-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-decoration:none;color:var(--text);box-shadow:var(--shadow)}
+.quick-icon{font-size:28px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chip{flex-shrink:0;padding:8px 16px;border-radius:20px;background:var(--surface);border:1px solid var(--border);font-family:inherit;font-weight:600;cursor:pointer}
+.chip.active{background:var(--primary);color:#fff}
+.menu-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.menu-item-top{display:flex;justify-content:space-between;align-items:center}
+.menu-item .price{color:var(--primary);font-weight:800}
+.add-btn{background:var(--primary);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.weights{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.weight-btn{background:var(--bg-2);border:1px solid var(--border);padding:8px 4px;border-radius:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.cart-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.qty-ctrl button{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg-2);font-size:18px;font-weight:700;cursor:pointer;margin:0 4px}
+.total-row{display:flex;justify-content:space-between;padding:14px 4px;font-size:17px;border-top:2px dashed var(--border);margin:12px 0}
+.order-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-top:10px}
+.order-form label{display:block;margin-bottom:12px;font-size:14px;font-weight:600}
+.order-form input,.order-form textarea{display:block;width:100%;margin-top:6px;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-family:inherit;font-size:15px}
+.loc-status{margin-top:8px;font-size:13px}
+.msg{margin-bottom:10px;padding:10px 14px;border-radius:14px;font-size:14px;white-space:pre-wrap;max-width:85%}
+.msg.user{background:var(--primary);color:#fff;margin-inline-start:auto}
+.msg.assistant{background:var(--bg-2)}
+.chat-messages{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;height:350px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column}
+.chat-input-form{display:flex;gap:8px}
+.chat-input-form input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-family:inherit}
+.chat-input-form button{width:48px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:20px;cursor:pointer}
+.admin-login{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:20px}
+.admin-order{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px;border-right:4px solid var(--primary)}
+.admin-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.admin-actions button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-2);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.admin-actions button.active{background:var(--primary);color:#fff}
+.price-row{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);padding:10px;margin-bottom:8px;border-radius:10px}
+.price-row input{width:100px;padding:8px;border-radius:8px;border:1px solid var(--border);text-align:left}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;opacity:0;transition:opacity .3s;z-index:100;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="bottomnav" class="bottom-nav"></nav>
+<div id="toast" class="toast"></div>
+
+<!-- ربط Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ⚠️ ضع هنا إعدادات Firebase الخاصة بك (سنقوم بتعديلها في الخطوة القادمة)
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  // تهيئة Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // تصدير الدوال لاستخدامها في السكريبت العادي
+  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, getDocs };
+</script>
+
+<script>
+// ===== المتغيرات الأساسية =====
+const CURRENCY = 'ل.س';
+const WHATSAPP = '963981284178';
+const ADMIN_PASS = 'sultan2024'; // كلمة سر الإدارة
+
+const WEIGHTS = [0.25, 0.5, 1, 1.5, 2];
+const WEIGHT_LABELS = ['ربع', 'نصف', 'كيلو', 'كيلو ونصف', 'كيلوين'];
+const CATEGORIES = [{id:'kilo',label:'الكيلو'},{id:'mansaf',label:'المناسف'},{id:'sandwich',label:'السندويش'}];
+
+// القائمة الافتراضية (سيتم تحديثها من Firebase لاحقاً)
+let MENU = [
+  { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300 },
+  { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300 },
+  { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350 },
+  { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350 },
+  { id:'k_jenah', name:'جناح', category:'kilo', price:1000 },
+  { id:'m_farrouj', name:'منسف فروج', category:'mansaf', price:11500 },
+  { id:'m_lahmeh', name:'منسف لحمة', category:'mansaf', price:45000 },
+  { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550 },
+  { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550 },
+  { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270 },
+  { id:'s_soda', name:'سودا', category:'sandwich', price:270 },
+  { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220 }
+];
+
+const state = {
+  tab: 'home', cart: {}, category: 'kilo', search: '',
+  location: null, watchId: null, adminAuthed: false,
+  adminOrders: [], chatMode: 'advisor', chatHistory: [], chatBusy: false
+};
+
+// ===== أدوات مساعدة =====
+function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(n){ return Number(n).toLocaleString('en-US') + ' ' + CURRENCY; }
+function cartKey(id,w){ return w!=null ? id+'|'+w : id; }
+function cartEntries(){
+  return Object.entries(state.cart).map(([key,e])=>{
+    const item = MENU.find(m=>m.id===e.itemId);
+    if(!item) return null;
+    const unit = item.price * (e.weight||1);
+    return { key, item, weight:e.weight, qty:e.qty, unitPrice:unit, lineTotal:unit*e.qty };
+  }).filter(Boolean);
+}
+function cartTotal(){ return cartEntries().reduce((s,e)=>s+e.lineTotal,0); }
+function cartCount(){ return Object.values(state.cart).reduce((s,e)=>s+e.qty,0); }
+
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2400);
+}
+
+// ===== الرسم والتنقل =====
+function renderNav(){
+  const tabs = [
+    { id:'home', icon:'🏠', label:'الرئيسية' },
+    { id:'menu', icon:'🍢', label:'القائمة' },
+    { id:'cart', icon:'🛒', label:'السلة' },
+    { id:'assistant', icon:'💬', label:'المساعد' }
+  ];
+  const nav = document.getElementById('bottomnav');
+  nav.innerHTML = tabs.map(t=>`
+    <button class="nav-btn ${state.tab===t.id?'active':''}" onclick="go('${t.id}')">
+      <span class="icon">${t.icon}</span><span>${t.label}</span>
+      ${t.id==='cart'?`<span id="cart-badge" class="badge" style="display:none">0</span>`:''}
+    </button>`).join('');
+  updateBadge();
+}
+function updateBadge(){
+  const b = document.getElementById('cart-badge');
+  if(b){ const c = cartCount(); b.textContent = c; b.style.display = c>0 ? '' : 'none'; }
+}
+function go(tab){
+  state.tab = tab;
+  if(tab !== 'cart' && state.watchId != null){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
+  render();
+}
+function render(){
+  renderNav();
+  const app = document.getElementById('app');
+  if (state.tab === 'home') renderHome(app);
+  else if (state.tab === 'menu') renderMenu(app);
+  else if (state.tab === 'cart') renderCart(app);
+  else if (state.tab === 'assistant') renderAssistant(app);
+  else if (state.tab === 'admin') renderAdmin(app);
+  window.scrollTo({ top:0, behavior:'instant' });
+}
+
+// ===== الصفحات =====
+function renderHome(app){
+  app.innerHTML = `
+    <section class="hero"><h1>مشاوي ومناسف أصيلة</h1><p>من قلب إدلب إلى بيتك</p></section>
+    <div class="quick-grid">
+      <button class="quick-card" onclick="go('menu')"><span class="quick-icon">🍢</span><span>القائمة</span></button>
+      <button class="quick-card" onclick="go('assistant')"><span class="quick-icon">💬</span><span>المساعد</span></button>
+      <button class="quick-card" onclick="go('cart')"><span class="quick-icon">🛒</span><span>السلة</span></button>
+      <a class="quick-card" href="https://wa.me/${WHATSAPP}"><span class="quick-icon">📞</span><span>الدعم</span></a>
+    </div>`;
+}
+
+function renderMenu(app){
+  const cats = CATEGORIES.map(c=>`<button class="chip ${state.category===c.id?'active':''}" onclick="setCat('${c.id}')">${c.label}</button>`).join('');
+  app.innerHTML = `<h2 class="page-title">القائمة</h2><div class="chips">${cats}</div><div id="menu-list"></div>`;
+  renderMenuList();
+}
+function setCat(c){ state.category = c; render(); }
+function renderMenuList(){
+  const list = document.getElementById('menu-list');
+  const items = MENU.filter(m=>m.category===state.category);
+  list.innerHTML = items.map(item=>{
+    const isKilo = item.category==='kilo';
+    const weightBtns = isKilo ? `<div class="weights">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>` 
+                              : `<button class="add-btn" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
+    return `<div class="menu-item"><div class="menu-item-top"><h3>${esc(item.name)}</h3><span class="price">${fmt(item.price)}${isKilo?'/ك':''}</span></div>${weightBtns}</div>`;
+  }).join('');
+}
+function addToCart(id, w){
+  const key = cartKey(id, w);
+  if(state.cart[key]) state.cart[key].qty++;
+  else state.cart[key] = { itemId:id, weight:w, qty:1 };
+  updateBadge(); toast('أُضيف للسلة');
+}
+
+function renderCart(app){
+  const items = cartEntries();
+  if(items.length === 0){ app.innerHTML = `<h2 class="page-title">السلة</h2><p style="text-align:center;padding:30px">السلة فارغة</p><button class="btn-primary btn-large" onclick="go('menu')">تصفح القائمة</button>`; return; }
+  
+  const html = items.map(it=>`<div class="cart-item"><div><h3>${esc(it.item.name)} ${it.weight?`(${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})`:''}</h3><span>${fmt(it.unitPrice)} × ${it.qty}</span></div><div class="qty-ctrl"><button onclick="changeQty('${it.key}',-1)">−</button><span>${it.qty}</span><button onclick="changeQty('${it.key}',1)">+</button></div></div>`).join('');
+  
+  app.innerHTML = `<h2 class="page-title">السلة</h2>${html}<div class="total-row"><span>الإجمالي</span><strong>${fmt(cartTotal())}</strong></div>
+  <form class="order-form" id="order-form">
+    <label>الاسم *<input type="text" name="name" required></label>
+    <label>الهاتف *<input type="tel" name="phone" required></label>
+    <label>الموقع<button type="button" class="btn-secondary" id="loc-btn" style="margin-top:6px">📍 حدد موقعي</button><div id="loc-status" class="loc-status"></div><input type="url" name="location_url" placeholder="أو الصق رابط الموقع"></label>
+    <label>العنوان / أقرب معلم *<textarea name="address" required rows="2"></textarea></label>
+    <button type="submit" class="btn-primary btn-large">إرسال الطلب عبر واتساب</button>
+  </form>`;
+  document.getElementById('loc-btn').onclick = startLoc;
+  document.getElementById('order-form').onsubmit = submitOrder;
+}
+function changeQty(k, d){ state.cart[k].qty += d; if(state.cart[k].qty <= 0) delete state.cart[k]; render(); }
+
+function startLoc(){
+  const st = document.getElementById('loc-status');
+  if(!navigator.geolocation) return st.innerHTML = '<span style="color:red">المتصفح لا يدعم الموقع</span>';
+  st.textContent = 'جاري التحديد...';
+  state.watchId = navigator.geolocation.watchPosition(
+    pos => {
+      const acc = pos.coords.accuracy;
+      state.location = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc };
+      st.innerHTML = `<span style="color:${acc<=30?'green':'red'}">الدقة: ${Math.round(acc)} م</span> <a href="https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}" target="_blank">خريطة</a>`;
+      if(acc <= 15 && state.watchId){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; st.innerHTML += ' ✅'; }
+    },
+    err => st.innerHTML = '<span style="color:red">تعذر التحديد. يرجى السماح بالوصول.</span>',
+    { enableHighAccuracy:true, maximumAge:0, timeout:18000 }
+  );
+}
+
+async function submitOrder(e){
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector('button[type=submit]');
+  const fd = new FormData(form);
+  
+  if(cartEntries().length === 0) return toast('السلة فارغة');
+  
+  btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+  
+  const payload = {
+    customer_name: fd.get('name'),
+    phone: fd.get('phone'),
+    address: fd.get('address'),
+    location_url: state.location ? `https://maps.google.com/?q=${state.location.lat},${state.location.lng}` : fd.get('location_url'),
+    location_accuracy: state.location ? state.location.acc : null,
+    items: cartEntries().map(it=>({ name:it.item.name, qty:it.qty, weight:it.weight, total:it.lineTotal })),
+    total: cartTotal(),
+    status: 'new',
+    createdAt: Date.now()
+  };
+
+  try {
+    // 1. الحفظ في Firebase
+    const { db, collection, addDoc } = window.fireDB;
+    await addDoc(collection(db, "orders"), payload);
+
+    // 2. فتح واتساب
+    let text = `🍖 *طلب جديد*\n👤 ${payload.customer_name}\n📞 ${payload.phone}\n\n`;
+    payload.items.forEach(it => text += `• ${it.name} × ${it.qty}\n`);
+    text += `\n💰 *الإجمالي: ${fmt(payload.total)}*\n📍 ${payload.address}`;
+    if(payload.location_url) text += `\n🗺️ ${payload.location_url}`;
+    
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
+
+    toast('تم إرسال الطلب بنجاح!');
+    state.cart = {}; state.location = null;
+    setTimeout(()=>go('home'), 1000);
+  } catch(err){
+    console.error(err);
+    toast('حدث خطأ أثناء الحفظ، لكن يمكنك الإرسال عبر واتساب.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'إرسال الطلب عبر واتساب';
+  }
+}
+
+// ===== المساعد =====
+function renderAssistant(app){
+  app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
+    <div class="chat-messages" id="chat-box"><div class="msg assistant">مرحباً! كيف أساعدك اليوم؟</div></div>
+    <form class="chat-input-form" id="chat-form"><input type="text" id="chat-input" placeholder="اكتب رسالتك..."><button type="submit">➤</button></form>`;
+  document.getElementById('chat-form').onsubmit = async (e)=>{
+    e.preventDefault();
+    if(state.chatBusy) return;
+    const inp = document.getElementById('chat-input');
+    const txt = inp.value.trim(); if(!txt) return;
+    inp.value = '';
+    const box = document.getElementById('chat-box');
+    box.innerHTML += `<div class="msg user">${esc(txt)}</div>`;
+    box.scrollTop = box.scrollHeight;
+    
+    state.chatBusy = true;
+    try {
+      const menuText = MENU.map(m=>`${m.name}: ${m.price}`).join('\n');
+      const prompt = `أنت مستشار وجبات في مطعم السلطان. القائمة:\n${menuText}\nأجب باختصار بالعربية.`;
+      const res = await puter.ai.chat([{role:'system', content:prompt}, {role:'user', content:txt}]);
+      box.innerHTML += `<div class="msg assistant">${esc(res.message.content[0].text || res)}</div>`;
+    } catch {
+      box.innerHTML += `<div class="msg assistant">عذراً، حدث خطأ. راسلنا على واتساب.</div>`;
+    }
+    state.chatBusy = false;
+    box.scrollTop = box.scrollHeight;
+  };
+}
+
+// ===== الإدارة =====
+function renderAdmin(app){
+  if(!state.adminAuthed){
+    app.innerHTML = `<h2 class="page-title">الإدارة</h2><div class="admin-login"><input type="password" id="pass" placeholder="كلمة المرور"><button class="btn-primary btn-large" onclick="checkPass()">دخول</button></div>`;
+    return;
+  }
+  
+  if(Notification.permission === "default") Notification.requestPermission();
+
+  app.innerHTML = `<h2 class="page-title">الطلبات الحية</h2><div id="orders-list">جاري التحميل...</div>`;
+  
+  // ربط الاستماع المباشر لـ Firebase
+  const { db, collection, onSnapshot } = window.fireDB;
+  let isFirstRun = true;
+  
+  onSnapshot(collection(db, "orders"), (snap) => {
+    const orders = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
+    const list = document.getElementById('orders-list');
+    if(!list) return;
+    
+    if(!isFirstRun && orders.length > 0 && orders[0].status === 'new'){
+      // إشعار صوتي ومكتوب
+      new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{});
+      if(Notification.permission === "granted") new Notification("طلب جديد!", { body: orders[0].customer_name });
+    }
+    isFirstRun = false;
+
+    list.innerHTML = orders.map(o=>`
+      <div class="admin-order">
+        <h3>${esc(o.customer_name)} - ${fmt(o.total)}</h3>
+        <p>${esc(o.phone)} | ${esc(o.address)}</p>
+        <div class="admin-actions">
+          ${['new','preparing','on_the_way','done'].map(s=>`<button class="${o.status===s?'active':''}" onclick="updateStatus('${o.id}', '${s}')">${s}</button>`).join('')}
+        </div>
+      </div>`).join('');
+  });
+}
+
+function checkPass(){
+  if(document.getElementById('pass').value === ADMIN_PASS){ state.adminAuthed = true; render(); }
+  else toast('كلمة مرور خاطئة');
+}
+
+async function updateStatus(id, status){
+  const { db, doc, updateDoc } = window.fireDB;
+  await updateDoc(doc(db, "orders", id), { status });
+}
+
+// التشغيل
+window.onload = () => {
+  if(location.hash === '#admin'){ state.tab = 'admin'; }
+  render();
+};
+window.addEventListener('hashchange', () => {
+  if(location.hash === '#admin'){ state.tab = 'admin'; render(); }
+});
+</script>
+</body>
+</html>
