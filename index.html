@@ -38,6 +38,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Tajaw
 h2.page-title { font-size: 24px; font-weight: 800; margin: 0 0 16px; }
 .btn-primary { background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: var(--radius); font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { background: var(--text-muted); cursor: not-allowed; }
 .btn-green { background: #25D366; color: #fff; border: none; padding: 14px; border-radius: var(--radius); font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 12px; border-radius: var(--radius); font-family: inherit; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .btn-sm { padding: 8px 12px; font-size: 14px; border-radius: 8px; width: auto; }
@@ -75,9 +76,13 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .weight-btn { background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--text); transition: 0.2s; }
 .weight-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-/* 🟢 تنسيقات الصنف غير المتوفر */
 .menu-item.out-of-stock { opacity: 0.6; filter: grayscale(100%); position: relative; }
 .out-of-stock-badge { position: absolute; top: 10px; left: 10px; background: var(--danger); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; z-index: 2; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+/* شريط البحث */
+.search-bar { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.search-bar i { color: var(--text-muted); font-size: 18px; }
+.search-bar input { border: none; box-shadow: none; background: transparent; padding: 14px 10px; margin: 0; }
 
 .receipt { background: var(--surface); padding: 20px; border-radius: var(--radius); border: 1px dashed var(--primary); margin-bottom: 16px; }
 .receipt-header { text-align: center; border-bottom: 2px dashed var(--border); padding-bottom: 16px; margin-bottom: 16px; }
@@ -101,6 +106,8 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .icon-settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
 .icon-setting-item { background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
 .icon-setting-item img { width: 32px; height: 32px; object-fit: contain; margin-bottom: 8px; display: block; margin: 0 auto 8px; }
+
+.alert-closed { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: var(--danger); padding: 12px; border-radius: var(--radius); text-align: center; font-weight: 700; margin-bottom: 16px; }
 
 @media print {
   body * { visibility: hidden; }
@@ -138,9 +145,9 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 </script>
 
 <script>
-// 🟢 إضافة خاصية available: true لجميع الأصناف الافتراضية
 const DEFAULT_CONFIG = {
   whatsapp: '963981284178', adminPass: 'sultan2024',
+  openTime: '11:00', closeTime: '23:00', // أوقات العمل الافتراضية
   promos: [{ code: 'SULTAN10', discount: 10 }],
   logo: null,
   icons: { home: null, menu: null, cart: null, my_orders: null, assistant: null },
@@ -166,17 +173,18 @@ try {
     const saved = JSON.parse(localStorage.getItem('sultan_config'));
     CONFIG = { ...DEFAULT_CONFIG, ...saved };
     if(!CONFIG.icons) CONFIG.icons = { ...DEFAULT_CONFIG.icons };
-    // ضمان وجود خاصية available للأصناف القديمة
     if(CONFIG.menu) CONFIG.menu.forEach(m => { if(m.available === undefined) m.available = true; });
 } catch(e) { CONFIG = { ...DEFAULT_CONFIG }; }
 let MY_ORDERS = JSON.parse(localStorage.getItem('sultan_my_orders')) || [];
 
 const WEIGHTS = [0.25, 0.5, 1, 1.5, 2];
 const WEIGHT_LABELS = ['ربع', 'نصف', 'كيلو', 'كيلو ونصف', 'كيلوين'];
-const CATEGORIES = [{id:'kilo',label:'الكيلو'},{id:'mansaf',label:'المناسف'},{id:'sandwich',label:'السندويش'}];
+// 🟢 إضافة قسم العروض
+const CATEGORIES = [{id:'kilo',label:'الكيلو'},{id:'mansaf',label:'المناسف'},{id:'sandwich',label:'السندويش'},{id:'combo',label:'العروض'}];
 
 const state = {
   tab: 'home', cart: {}, category: 'kilo', appliedPromo: null,
+  searchQuery: '', // 🟢 متغير البحث
   location: null, watchId: null, adminAuthed: false,
   adminView: 'orders', adminOrders: [], chartInstance: null,
   notificationsEnabled: localStorage.getItem('notifsEnabled') === 'true'
@@ -190,6 +198,24 @@ function cartEntries(){ return Object.entries(state.cart).map(([key,e])=>{ const
 function cartTotal(){ let total = cartEntries().reduce((s,e)=>s+e.lineTotal,0); if(state.appliedPromo) total = total - (total * (state.appliedPromo.discount / 100)); return total; }
 function cartCount(){ return Object.values(state.cart).reduce((s,e)=>s+e.qty,0); }
 
+// 🟢 دالة التحقق من أوقات العمل
+function isStoreOpen() {
+  if(!CONFIG.openTime || !CONFIG.closeTime) return true;
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const [openH, openM] = CONFIG.openTime.split(':').map(Number);
+  const [closeH, closeM] = CONFIG.closeTime.split(':').map(Number);
+  const openMinutes = openH * 60 + openM;
+  const closeMinutes = closeH * 60 + closeM;
+
+  if (openMinutes < closeMinutes) {
+    return currentMinutes >= openMinutes && currentMinutes < closeMinutes;
+  } else {
+    // في حال كان الدوام يمتد لليوم التالي (مثلاً من 4 عصراً حتى 2 فجراً)
+    return currentMinutes >= openMinutes || currentMinutes < closeMinutes;
+  }
+}
+
 async function initFirebaseSync(){
   if(!window.fireDB) return;
   const { db, doc, onSnapshot, setDoc, collection } = window.fireDB;
@@ -200,7 +226,7 @@ async function initFirebaseSync(){
       if(!CONFIG.icons) CONFIG.icons = { ...DEFAULT_CONFIG.icons };
       if(CONFIG.menu) CONFIG.menu.forEach(m => { if(m.available === undefined) m.available = true; });
       localStorage.setItem('sultan_config', JSON.stringify(CONFIG));
-      if(state.tab === 'menu' || state.tab === 'admin' || state.tab === 'home') render();
+      if(state.tab === 'menu' || state.tab === 'admin' || state.tab === 'home' || state.tab === 'cart') render();
     } else { setDoc(doc(db, "settings", "config"), DEFAULT_CONFIG); }
   });
 
@@ -278,28 +304,56 @@ function renderHome(app){
 
 function renderMenu(app){
   const cats = CATEGORIES.map(c=>`<button class="admin-tab ${state.category===c.id?'active':''}" onclick="setCat('${c.id}')">${c.label}</button>`).join('');
-  app.innerHTML = `<h2 class="page-title">قائمة الطعام</h2><div class="admin-tabs">${cats}</div><div id="menu-list"></div>`;
+  
+  // 🟢 إضافة شريط البحث
+  app.innerHTML = `<h2 class="page-title">قائمة الطعام</h2>
+  <div class="search-bar">
+    <i class="fa-solid fa-search"></i>
+    <input type="text" id="menu-search" placeholder="ابحث عن صنف..." value="${esc(state.searchQuery)}" oninput="handleSearch(this.value)">
+  </div>
+  <div class="admin-tabs">${cats}</div>
+  <div id="menu-list"></div>`;
+  
   renderMenuList();
 }
+
+// 🟢 دالة معالجة البحث
+window.handleSearch = function(val) {
+    state.searchQuery = val;
+    renderMenuList();
+}
+
 function setCat(c){ state.category = c; render(); }
 
-// 🟢 عرض الأصناف مع مراعاة حالة "غير متوفر"
 function renderMenuList(){
   const list = document.getElementById('menu-list');
-  const items = CONFIG.menu.filter(m=>m.category===state.category);
+  let items = CONFIG.menu.filter(m=>m.category===state.category);
   
+  // 🟢 فلترة النتائج بناءً على البحث
+  if (state.searchQuery.trim() !== '') {
+      items = items.filter(m => m.name.includes(state.searchQuery.trim()));
+  }
+  
+  if (items.length === 0) {
+      list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:30px;">لا توجد نتائج مطابقة للبحث</div>`;
+      return;
+  }
+
   list.innerHTML = items.map(item=>{
     const isKilo = item.category==='kilo';
     const img = item.image || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png';
-    const isAvailable = item.available !== false; // إذا لم تكن موجودة، فهي متوفرة
+    const isAvailable = item.available !== false;
     
     let itemClass = 'card menu-item';
     let badgeHtml = '';
     let actionHtml = '';
 
     if (isAvailable) {
-        actionHtml = isKilo ? `<div class="weights-grid">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>` 
-                           : `<button class="btn-primary btn-sm" style="margin-top:12px" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
+        if (isKilo) {
+            actionHtml = `<div class="weights-grid">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>`;
+        } else {
+            actionHtml = `<button class="btn-primary btn-sm" style="margin-top:12px" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
+        }
     } else {
         itemClass = 'card menu-item out-of-stock';
         badgeHtml = '<span class="out-of-stock-badge">نفدت الكمية</span>';
@@ -352,7 +406,13 @@ function renderCart(app){
     promoHtml = `<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="promo-input" placeholder="كود الخصم..." style="margin:0; flex:1"><button class="btn-secondary" onclick="applyPromo()" style="width:auto">تطبيق</button></div>`;
   }
 
+  // 🟢 التحقق من حالة المطعم (مفتوح/مغلق)
+  const open = isStoreOpen();
+  const alertHtml = !open ? `<div class="alert-closed"><i class="fa-solid fa-lock"></i> المطعم مغلق حالياً. أوقات العمل من ${CONFIG.openTime} إلى ${CONFIG.closeTime}</div>` : '';
+  const disabledAttr = !open ? 'disabled' : '';
+
   app.innerHTML = `<h2 class="page-title">الفاتورة</h2>
+  ${alertHtml}
   <div class="receipt">
     <div class="receipt-header"><h3>مطعم السلطان</h3><small>فاتورة طلب</small></div>
     ${receiptHtml}${promoHtml}
@@ -365,8 +425,12 @@ function renderCart(app){
     <label>العنوان / أقرب معلم <textarea name="address" required rows="2"></textarea></label>
     <label>الموقع (اختياري)<button type="button" class="btn-secondary" onclick="startLoc()" style="margin-bottom:8px"><i class="fa-solid fa-location-dot"></i> تحديد موقعي</button><div id="loc-status" style="font-size:12px;color:var(--primary)"></div><input type="url" name="location_url" placeholder="أو الصق رابط خرائط جوجل"></label>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
-      <button type="submit" class="btn-primary" onclick="submitOrder(event, 'web')"><i class="fa-solid fa-check"></i> تأكيد الطلب</button>
-      <button type="button" class="btn-green" onclick="submitOrder(event, 'whatsapp')"><i class="fa-brands fa-whatsapp"></i> إرسال الطلب (واتساب)</button>
+      <button type="submit" class="btn-primary" onclick="submitOrder(event, 'web')" ${disabledAttr}>
+        ${open ? '<i class="fa-solid fa-check"></i> تأكيد الطلب' : '<i class="fa-solid fa-lock"></i> المطعم مغلق'}
+      </button>
+      <button type="button" class="btn-green" onclick="submitOrder(event, 'whatsapp')" ${disabledAttr}>
+        <i class="fa-brands fa-whatsapp"></i> إرسال الطلب (واتساب)
+      </button>
     </div>
   </form>`;
 }
@@ -381,6 +445,8 @@ function applyPromo(){
 
 async function submitOrder(e, method){
   e.preventDefault();
+  if (!isStoreOpen()) return toast('المطعم مغلق حالياً، لا يمكن استقبال الطلبات.');
+  
   const form = document.getElementById('order-form');
   const fd = new FormData(form);
   const btn = document.querySelector(method === 'web' ? 'button[type=submit]' : 'button[type=button].btn-green');
@@ -580,7 +646,17 @@ function renderAdminContent(){
   
   if(state.adminView === 'orders') {
     if(state.adminOrders.length === 0) { c.innerHTML = '<div class="card">لا توجد طلبات بعد.</div>'; return; }
-    c.innerHTML = state.adminOrders.map(o=>{
+    
+    // 🟢 إضافة زر تصدير Excel
+    let html = `
+      <div style="margin-bottom:16px;">
+         <button class="btn-secondary" onclick="exportOrdersToCSV()" style="background:var(--success);color:#fff;border:none;width:100%">
+             <i class="fa-solid fa-file-excel"></i> تصدير جميع الطلبات إلى Excel (CSV)
+         </button>
+      </div>
+    `;
+
+    html += state.adminOrders.map(o=>{
       const date = new Date(o.createdAt).toLocaleTimeString('ar-EG');
       return `<div class="card" style="border-right:4px solid var(--primary)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -609,6 +685,8 @@ function renderAdminContent(){
         </div>
       </div>`;
     }).join('');
+    
+    c.innerHTML = html;
   } 
   else if (state.adminView === 'dashboard') {
     const totalSales = state.adminOrders.reduce((sum, o) => sum + o.total, 0);
@@ -637,9 +715,16 @@ function renderAdminContent(){
   else if (state.adminView === 'manage_menu') {
     c.innerHTML = `
       <div class="card">
-        <h3 style="margin-top:0">إضافة صنف جديد</h3>
-        <label>اسم الصنف <input type="text" id="new-name" placeholder="مثال: كباب دجاج"></label>
-        <label>القسم <select id="new-cat"><option value="kilo">الكيلو</option><option value="mansaf">المناسف</option><option value="sandwich">السندويش</option></select></label>
+        <h3 style="margin-top:0">إضافة صنف / عرض جديد</h3>
+        <label>اسم الصنف <input type="text" id="new-name" placeholder="مثال: كباب دجاج أو وجبة عائلية"></label>
+        <label>القسم 
+            <select id="new-cat">
+                <option value="kilo">الكيلو</option>
+                <option value="mansaf">المناسف</option>
+                <option value="sandwich">السندويش</option>
+                <option value="combo">العروض (وجبات)</option>
+            </select>
+        </label>
         <label>السعر <input type="number" id="new-price" placeholder="مثال: 1000"></label>
         <div style="margin-bottom:16px; text-align:center;">
             <label for="new-img-file" class="btn-secondary" style="cursor:pointer; display:inline-flex; padding:12px 24px; margin:0; color:var(--primary); border-color:var(--primary)"><i class="fa-solid fa-camera"></i> اختيار صورة من الجوال</label>
@@ -653,10 +738,14 @@ function renderAdminContent(){
         <h3 style="margin-top:0">تعديل / حذف الأصناف</h3>
         ${CONFIG.menu.map(m => {
             const isAvail = m.available !== false;
+            const catLabel = CATEGORIES.find(c=>c.id===m.category)?.label || m.category;
             return `
           <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;flex-wrap:wrap">
             <img src="${esc(m.image || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png')}" style="width:40px;height:40px;object-fit:cover;border-radius:8px; ${isAvail?'':'filter:grayscale(100%)'}">
-            <input type="text" value="${esc(m.name)}" onchange="updateItem('${m.id}', 'name', this.value)" style="flex:1;margin:0;min-width:120px">
+            <div style="flex:1;">
+                <input type="text" value="${esc(m.name)}" onchange="updateItem('${m.id}', 'name', this.value)" style="margin:0 0 4px 0; font-weight:bold;">
+                <small style="color:var(--text-muted)">القسم: ${catLabel}</small>
+            </div>
             <input type="number" value="${m.price}" onchange="updateItem('${m.id}', 'price', this.value)" style="width:80px;margin:0">
             
             <button class="btn-secondary btn-sm" style="color:${isAvail ? 'var(--success)' : 'var(--danger)'}; border-color:${isAvail ? 'var(--success)' : 'var(--danger)'}" onclick="toggleItemAvailability('${m.id}')">
@@ -712,9 +801,16 @@ function renderAdminContent(){
   else if (state.adminView === 'settings') {
     c.innerHTML = `
       <div class="card">
-        <h3 style="margin-top:0">إعدادات المتجر</h3>
+        <h3 style="margin-top:0">إعدادات المتجر وأوقات العمل</h3>
         <label>رقم الواتساب <input type="text" id="set-wa" value="${CONFIG.whatsapp}"></label>
         <label>كلمة مرور الإدارة <input type="text" id="set-pass" value="${CONFIG.adminPass}"></label>
+        
+        <div style="display:flex;gap:10px; margin-top:10px;">
+            <label style="flex:1;">وقت الفتح <input type="time" id="set-open" value="${CONFIG.openTime || '11:00'}"></label>
+            <label style="flex:1;">وقت الإغلاق <input type="time" id="set-close" value="${CONFIG.closeTime || '23:00'}"></label>
+        </div>
+        <small style="color:var(--text-muted); display:block; margin-bottom:16px;">إذا أردت إبقاء المطعم مفتوحاً 24 ساعة، اجعل الوقتين متطابقين (مثلاً 00:00 و 23:59).</small>
+
         <button class="btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
       </div>
       <div class="card">
@@ -747,9 +843,45 @@ window.toggleItemAvailability = async function(id) {
     }
 }
 
+// 🟢 وظيفة تصدير الطلبات إلى Excel (CSV)
+window.exportOrdersToCSV = function() {
+    if(state.adminOrders.length === 0) return toast('لا توجد طلبات للتصدير');
+    
+    // إضافة BOM لدعم اللغة العربية في الإكسل
+    let csvContent = '\uFEFF'; 
+    csvContent += 'التاريخ,الاسم,الهاتف,العنوان,الأصناف,الإجمالي,الحالة\n';
+
+    state.adminOrders.forEach(o => {
+        const date = new Date(o.createdAt).toLocaleString('ar-EG').replace(/,/g, '');
+        const items = o.items.map(i => {
+            const w = i.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(i.weight)]})` : '';
+            return `${i.name}${w} (${i.qty})`;
+        }).join(' - ').replace(/,/g, '');
+        const statusMap = { new: 'جديد', preparing: 'قيد التحضير', on_the_way: 'في الطريق', done: 'مكتمل' };
+        
+        csvContent += `${date},"${o.customer_name}","${o.phone}","${o.address.replace(/,/g, '')}","${items}",${o.total},"${statusMap[o.status]}"\n`;
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `طلبات_مطعم_السلطان_${new Date().toLocaleDateString('ar-EG').replace(/\//g, '-')}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast('تم تصدير الملف بنجاح!');
+}
+
 function checkPass(){ if(document.getElementById('pass').value === CONFIG.adminPass){ state.adminAuthed = true; render(); } else toast('كلمة مرور خاطئة'); }
 async function updateStatus(id, status){ await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status }); toast('تم التحديث'); }
-async function saveSettings(){ CONFIG.whatsapp = document.getElementById('set-wa').value; CONFIG.adminPass = document.getElementById('set-pass').value; await saveConfig(); toast('تم الحفظ'); }
+async function saveSettings(){ 
+    CONFIG.whatsapp = document.getElementById('set-wa').value; 
+    CONFIG.adminPass = document.getElementById('set-pass').value; 
+    CONFIG.openTime = document.getElementById('set-open').value;
+    CONFIG.closeTime = document.getElementById('set-close').value;
+    await saveConfig(); 
+    toast('تم الحفظ'); 
+}
 async function saveConfig(){ await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); }
 
 function compressImage(file, maxSize = 400) {
