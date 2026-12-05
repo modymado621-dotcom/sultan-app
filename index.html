@@ -31,6 +31,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Tajaw
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); padding-bottom: env(safe-area-inset-bottom); z-index: 50; }
 .nav-btn { background: none; border: none; padding: 10px 0; color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: 0.2s; }
 .nav-btn.active { color: var(--primary); }
+.nav-btn .nav-icon-img { width: 22px; height: 22px; object-fit: contain; }
 .nav-btn i { font-size: 20px; }
 .badge { position: absolute; top: 6px; right: calc(50% - 24px); background: var(--danger); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 10px; min-width: 18px; text-align: center; font-weight: 800; border: 2px solid var(--surface); }
 
@@ -47,8 +48,9 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 
 .hero { background: linear-gradient(135deg, #f59e0b, #d97706); padding: 40px 20px; border-radius: 24px; color: #fff; margin-bottom: 24px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.4); }
 .hero::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%); transform: rotate(30deg); pointer-events: none; }
-.hero-logo { width: 60px; height: 60px; margin: 0 auto 12px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
-.hero-logo svg { width: 36px; height: 36px; fill: #fff; }
+.hero-logo-img { width: 70px; height: 70px; object-fit: contain; margin: 0 auto 12px; display: block; }
+.hero-logo-svg { width: 60px; height: 60px; margin: 0 auto 12px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+.hero-logo-svg svg { width: 36px; height: 36px; fill: #fff; }
 .hero h1 { margin: 0 0 8px; font-size: 28px; font-weight: 800; letter-spacing: 1px; }
 .hero p { margin: 0; opacity: 0.9; font-size: 15px; }
 .gear-icon { position: absolute; top: 16px; left: 16px; font-size: 20px; cursor: pointer; opacity: 0.4; z-index: 10; }
@@ -56,6 +58,7 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .home-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer; box-shadow: var(--shadow); transition: 0.2s; text-decoration: none; color: var(--text); }
 .home-card:active { transform: scale(0.96); background: var(--bg); }
+.home-card .home-icon-img { width: 40px; height: 40px; object-fit: contain; }
 .home-card i { font-size: 32px; color: var(--primary); }
 .home-card span { font-weight: 800; font-size: 16px; }
 
@@ -90,6 +93,10 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .track-step.active .dot { border-color: var(--primary); background: var(--primary); }
 .track-step.active .dot i { opacity: 1; color: #fff; }
 .track-step.active { color: var(--primary); }
+
+.icon-settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
+.icon-setting-item { background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+.icon-setting-item img { width: 32px; height: 32px; object-fit: contain; margin-bottom: 8px; }
 
 @media print {
   body * { visibility: hidden; }
@@ -129,6 +136,8 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 const DEFAULT_CONFIG = {
   whatsapp: '963981284178', adminPass: 'sultan2024',
   promos: [{ code: 'SULTAN10', discount: 10 }],
+  logo: null, // شعار المطعم
+  icons: { home: null, menu: null, cart: null, my_orders: null, assistant: null }, // الأيقونات
   menu: [
     { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
     { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
@@ -157,7 +166,7 @@ const state = {
   tab: 'home', cart: {}, category: 'kilo', appliedPromo: null,
   location: null, watchId: null, adminAuthed: false,
   adminView: 'orders', adminOrders: [], chartInstance: null,
-  notificationsEnabled: localStorage.getItem('notifsEnabled') === 'true' // حالة التنبيهات
+  notificationsEnabled: localStorage.getItem('notifsEnabled') === 'true'
 };
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -165,12 +174,7 @@ function fmt(n){ return Number(n).toLocaleString('en-US') + ' ل.س'; }
 function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.style.opacity=1; setTimeout(()=>el.style.opacity=0, 2500); }
 function cartKey(id,w){ return w!=null ? id+'|'+w : id; }
 function cartEntries(){ return Object.entries(state.cart).map(([key,e])=>{ const item = CONFIG.menu.find(m=>m.id===e.itemId); if(!item) return null; const unit = item.price * (e.weight||1); return { key, item, weight:e.weight, qty:e.qty, unitPrice:unit, lineTotal:unit*e.qty }; }).filter(Boolean); }
-
-function cartTotal(){ 
-  let total = cartEntries().reduce((s,e)=>s+e.lineTotal,0); 
-  if(state.appliedPromo) total = total - (total * (state.appliedPromo.discount / 100));
-  return total;
-}
+function cartTotal(){ let total = cartEntries().reduce((s,e)=>s+e.lineTotal,0); if(state.appliedPromo) total = total - (total * (state.appliedPromo.discount / 100)); return total; }
 function cartCount(){ return Object.values(state.cart).reduce((s,e)=>s+e.qty,0); }
 
 async function initFirebaseSync(){
@@ -179,7 +183,7 @@ async function initFirebaseSync(){
     if (docSnap.exists()) {
       CONFIG = docSnap.data();
       localStorage.setItem('sultan_config', JSON.stringify(CONFIG));
-      if(state.tab === 'menu' || state.tab === 'admin') render();
+      if(state.tab === 'menu' || state.tab === 'admin' || state.tab === 'home') render();
     } else { setDoc(doc(db, "settings", "config"), DEFAULT_CONFIG); }
   });
 
@@ -187,22 +191,23 @@ async function initFirebaseSync(){
     const orders = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
     const wasEmpty = state.adminOrders.length === 0;
     state.adminOrders = orders;
-    
-    // تحديث لوحة الإدارة
     if(state.tab === 'admin' && state.adminAuthed && state.adminView === 'orders'){
       renderAdminContent();
-      // إشعار للأدمن بوجود طلب جديد
       if(!wasEmpty && orders.length > 0 && orders[0].status === 'new' && state.notificationsEnabled && Notification.permission === "granted") {
         new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{});
         new Notification("طلب جديد!", { body: "وصل طلب جديد إلى مطعم السلطان." });
       }
     }
-
-    // 🟢 تحديث تلقائي لصفحة "طلباتي" للعميل
-    if(state.tab === 'my_orders'){
-        renderMyOrders(document.getElementById('app'));
-    }
+    if(state.tab === 'my_orders') renderMyOrders(document.getElementById('app'));
   });
+}
+
+// دالة مساعدة لجلب شكل الأيقونة (صورة أو FontAwesome)
+function getIconHtml(key, defaultClass) {
+  if(CONFIG.icons && CONFIG.icons[key]) {
+    return `<img src="${CONFIG.icons[key]}" class="nav-icon-img" alt="icon">`;
+  }
+  return `<i class="fa-solid ${defaultClass}"></i>`;
 }
 
 function renderNav(){
@@ -217,7 +222,8 @@ function renderNav(){
 
   document.getElementById('bottomnav').innerHTML = tabs.map(t=>`
     <button class="nav-btn ${state.tab===t.id?'active':''}" onclick="go('${t.id}')">
-      <i class="fa-solid ${t.icon}"></i><span>${t.label}</span>
+      ${getIconHtml(t.id, t.icon)}
+      <span>${t.label}</span>
       ${t.id==='cart'?`<span id="cart-badge" class="badge" style="display:none">0</span>`:''}
     </button>`).join('');
   const b = document.getElementById('cart-badge'); if(b){ const c = cartCount(); b.textContent = c; b.style.display = c>0 ? '' : 'none'; }
@@ -237,17 +243,20 @@ function render(){
 }
 
 function renderHome(app){
+  const logoHtml = CONFIG.logo ? `<img src="${CONFIG.logo}" class="hero-logo-img" alt="Logo">` : 
+    `<div class="hero-logo-svg"><svg viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z" /></svg></div>`;
+
   app.innerHTML = `
     <section class="hero">
       <span class="gear-icon" onclick="go('admin')"><i class="fa-solid fa-gear"></i></span>
-      <div class="hero-logo"><svg viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z" /></svg></div>
+      ${logoHtml}
       <h1>مطعم السلطان</h1><p>أشهى المشاوي والمناسف في إدلب</p>
     </section>
     <div class="home-grid">
-      <button class="home-card" onclick="go('menu')"><i class="fa-solid fa-utensils"></i><span>القائمة</span></button>
-      <button class="home-card" onclick="go('assistant')"><i class="fa-solid fa-robot"></i><span>المساعد</span></button>
-      <button class="home-card" onclick="go('cart')"><i class="fa-solid fa-cart-shopping"></i><span>السلة</span></button>
-      <button class="home-card" onclick="go('my_orders')"><i class="fa-solid fa-clipboard-list"></i><span>طلباتي</span></button>
+      <button class="home-card" onclick="go('menu')">${getIconHtml('menu', 'fa-utensils')}<span>القائمة</span></button>
+      <button class="home-card" onclick="go('assistant')">${getIconHtml('assistant', 'fa-robot')}<span>المساعد</span></button>
+      <button class="home-card" onclick="go('cart')">${getIconHtml('cart', 'fa-cart-shopping')}<span>السلة</span></button>
+      <button class="home-card" onclick="go('my_orders')">${getIconHtml('my_orders', 'fa-clipboard-list')}<span>طلباتي</span></button>
     </div>`;
 }
 
@@ -297,35 +306,23 @@ function renderCart(app){
 
   let promoHtml = '';
   if(state.appliedPromo) {
-    promoHtml = `<div style="display:flex;justify-content:space-between;background:rgba(34,197,94,0.1);color:var(--success);padding:10px;border-radius:8px;margin-top:10px;font-weight:700;">
-      <span><i class="fa-solid fa-ticket"></i> خصم (${state.appliedPromo.code})</span>
-      <span>-${state.appliedPromo.discount}%</span>
-    </div>`;
+    promoHtml = `<div style="display:flex;justify-content:space-between;background:rgba(34,197,94,0.1);color:var(--success);padding:10px;border-radius:8px;margin-top:10px;font-weight:700;"><span><i class="fa-solid fa-ticket"></i> خصم (${state.appliedPromo.code})</span><span>-${state.appliedPromo.discount}%</span></div>`;
   } else {
-    promoHtml = `<div style="display:flex;gap:8px;margin-top:10px">
-      <input type="text" id="promo-input" placeholder="كود الخصم..." style="margin:0; flex:1">
-      <button class="btn-secondary" onclick="applyPromo()" style="width:auto">تطبيق</button>
-    </div>`;
+    promoHtml = `<div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="promo-input" placeholder="كود الخصم..." style="margin:0; flex:1"><button class="btn-secondary" onclick="applyPromo()" style="width:auto">تطبيق</button></div>`;
   }
 
   app.innerHTML = `<h2 class="page-title">الفاتورة</h2>
   <div class="receipt">
     <div class="receipt-header"><h3>مطعم السلطان</h3><small>فاتورة طلب</small></div>
-    ${receiptHtml}
-    ${promoHtml}
+    ${receiptHtml}${promoHtml}
     <div class="receipt-total"><span>الإجمالي</span><span>${fmt(cartTotal())}</span></div>
   </div>
-
   <form class="card" id="order-form">
     <h3 style="margin-top:0">بيانات التوصيل</h3>
     <label>الاسم <input type="text" name="name" required></label>
     <label>رقم الهاتف <input type="tel" name="phone" required></label>
     <label>العنوان / أقرب معلم <textarea name="address" required rows="2"></textarea></label>
-    <label>الموقع (اختياري)
-      <button type="button" class="btn-secondary" onclick="startLoc()" style="margin-bottom:8px"><i class="fa-solid fa-location-dot"></i> تحديد موقعي</button>
-      <div id="loc-status" style="font-size:12px;color:var(--primary)"></div>
-      <input type="url" name="location_url" placeholder="أو الصق رابط خرائط جوجل">
-    </label>
+    <label>الموقع (اختياري)<button type="button" class="btn-secondary" onclick="startLoc()" style="margin-bottom:8px"><i class="fa-solid fa-location-dot"></i> تحديد موقعي</button><div id="loc-status" style="font-size:12px;color:var(--primary)"></div><input type="url" name="location_url" placeholder="أو الصق رابط خرائط جوجل"></label>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
       <button type="submit" class="btn-primary" onclick="submitOrder(event, 'web')"><i class="fa-solid fa-check"></i> تأكيد الطلب</button>
       <button type="button" class="btn-green" onclick="submitOrder(event, 'whatsapp')"><i class="fa-brands fa-whatsapp"></i> إرسال الطلب (واتساب)</button>
@@ -336,16 +333,9 @@ function changeQty(k, d){ state.cart[k].qty += d; if(state.cart[k].qty <= 0) del
 function startLoc(){ const st = document.getElementById('loc-status'); if(!navigator.geolocation) return st.innerHTML = 'غير مدعوم'; st.textContent = 'جاري التحديد...'; state.watchId = navigator.geolocation.watchPosition(pos => { const acc = pos.coords.accuracy; state.location = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc }; st.innerHTML = `<i class="fa-solid fa-check"></i> تم (دقة ${Math.round(acc)} م)`; if(acc <= 20 && state.watchId){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; } }, err => st.innerHTML = '❌ تعذر التحديد', { enableHighAccuracy:true, maximumAge:0, timeout:15000 }); }
 
 function applyPromo(){
-  const code = document.getElementById('promo-input').value.trim().toUpperCase();
-  if(!code) return;
+  const code = document.getElementById('promo-input').value.trim().toUpperCase(); if(!code) return;
   const promo = CONFIG.promos.find(p => p.code === code);
-  if(promo) {
-    state.appliedPromo = promo;
-    toast('تم تطبيق كود الخصم!');
-    render();
-  } else {
-    toast('كود الخصم غير صحيح');
-  }
+  if(promo) { state.appliedPromo = promo; toast('تم تطبيق كود الخصم!'); render(); } else { toast('كود الخصم غير صحيح'); }
 }
 
 async function submitOrder(e, method){
@@ -353,7 +343,6 @@ async function submitOrder(e, method){
   const form = document.getElementById('order-form');
   const fd = new FormData(form);
   const btn = document.querySelector(method === 'web' ? 'button[type=submit]' : 'button[type=button].btn-green');
-  
   if(cartEntries().length === 0) return toast('السلة فارغة');
   const oldText = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري المعالجة...';
   
@@ -361,15 +350,12 @@ async function submitOrder(e, method){
     customer_name: fd.get('name'), phone: fd.get('phone'), address: fd.get('address'),
     location_url: state.location ? `https://maps.google.com/?q=${state.location.lat},${state.location.lng}` : fd.get('location_url'),
     items: cartEntries().map(it=>({ name:it.item.name, qty:it.qty, weight:it.weight, total:it.lineTotal })),
-    total: cartTotal(), 
-    promo: state.appliedPromo ? state.appliedPromo.code : null,
-    status: 'new', createdAt: Date.now()
+    total: cartTotal(), promo: state.appliedPromo ? state.appliedPromo.code : null, status: 'new', createdAt: Date.now()
   };
 
   try {
     const docRef = await window.fireDB.addDoc(window.fireDB.collection(window.fireDB.db, "orders"), payload);
-    MY_ORDERS.push(docRef.id);
-    localStorage.setItem('sultan_my_orders', JSON.stringify(MY_ORDERS));
+    MY_ORDERS.push(docRef.id); localStorage.setItem('sultan_my_orders', JSON.stringify(MY_ORDERS));
 
     if(method === 'whatsapp') {
       let text = `🍖 *طلب جديد - مطعم السلطان*\n👤 ${payload.customer_name}\n📞 ${payload.phone}\n\n📝 *الطلبات:*\n`;
@@ -385,39 +371,20 @@ async function submitOrder(e, method){
   } catch(err){ toast('حدث خطأ، حاول مجدداً'); } finally { btn.disabled = false; btn.innerHTML = oldText; }
 }
 
-// 🟢 تحديث: دالة طلباتي أصبحت تعتمد على البيانات الحية بدلاً من الجلب لمرة واحدة
 function renderMyOrders(app){
   const list = document.getElementById('my-orders-list');
-  if(!list) {
-     app.innerHTML = `<h2 class="page-title">طلباتي</h2><div id="my-orders-list"></div>`;
-  }
-  
+  if(!list) { app.innerHTML = `<h2 class="page-title">طلباتي</h2><div id="my-orders-list"></div>`; }
   const container = document.getElementById('my-orders-list');
   
-  if(MY_ORDERS.length === 0) {
-    container.innerHTML = `<div class="card" style="text-align:center"><p>ليس لديك طلبات سابقة.</p><button class="btn-primary" onclick="go('menu')">اطلب الآن</button></div>`;
-    return;
-  }
-
-  // تصفية الطلبات من الحالة العامة (التي يتم تحديثها لحظياً عبر onSnapshot)
+  if(MY_ORDERS.length === 0) { container.innerHTML = `<div class="card" style="text-align:center"><p>ليس لديك طلبات سابقة.</p><button class="btn-primary" onclick="go('menu')">اطلب الآن</button></div>`; return; }
   const myDocs = state.adminOrders.filter(o => MY_ORDERS.includes(o.id));
-
-  if(myDocs.length === 0) {
-      container.innerHTML = `<div class="card" style="text-align:center"><p>جاري التحميل...</p></div>`;
-      return;
-  }
+  if(myDocs.length === 0) { container.innerHTML = `<div class="card" style="text-align:center"><p>جاري التحميل...</p></div>`; return; }
 
   container.innerHTML = myDocs.map(o => {
       const date = new Date(o.createdAt).toLocaleString('ar-EG');
-      let step = 1;
-      if(o.status === 'preparing') step = 2;
-      if(o.status === 'on_the_way') step = 3;
-      if(o.status === 'done') step = 4;
-
+      let step = 1; if(o.status === 'preparing') step = 2; if(o.status === 'on_the_way') step = 3; if(o.status === 'done') step = 4;
       return `<div class="card">
-        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
-          <b>طلب #${o.id.slice(-4).toUpperCase()}</b><small style="color:var(--text-muted)">${date}</small>
-        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>طلب #${o.id.slice(-4).toUpperCase()}</b><small style="color:var(--text-muted)">${date}</small></div>
         <div class="order-status-tracker">
           <div class="track-step ${step >= 1 ? 'active' : ''}"><div class="dot"><i class="fa-solid fa-check"></i></div>مراجعة</div>
           <div class="track-step ${step >= 2 ? 'active' : ''}"><div class="dot"><i class="fa-solid fa-check"></i></div>تحضير</div>
@@ -428,7 +395,6 @@ function renderMyOrders(app){
           ${o.items.map(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; return `▪️ ${it.name}${w} × ${it.qty}`; }).join('<br>')}
           <div style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;font-weight:800">الإجمالي: ${fmt(o.total)}</div>
         </div>
-        
         <div style="display:flex; gap:8px;">
             <button class="btn-secondary" style="flex:1" onclick="printInvoice('${o.id}')"><i class="fa-solid fa-print"></i> طباعة</button>
             <button class="btn-primary" style="flex:1; background:var(--success)" onclick='reorder(${JSON.stringify(o.items)})'><i class="fa-solid fa-rotate-right"></i> اطلب مرة أخرى</button>
@@ -441,15 +407,12 @@ window.reorder = function(oldItems) {
   let added = 0;
   oldItems.forEach(oldIt => {
     const menuItem = CONFIG.menu.find(m => m.name === oldIt.name);
-    if(menuItem) {
-      const key = cartKey(menuItem.id, oldIt.weight);
-      state.cart[key] = { itemId: menuItem.id, weight: oldIt.weight, qty: oldIt.qty };
-      added++;
-    }
+    if(menuItem) { const key = cartKey(menuItem.id, oldIt.weight); state.cart[key] = { itemId: menuItem.id, weight: oldIt.weight, qty: oldIt.qty }; added++; }
   });
   if(added > 0) { toast('تمت إضافة الطلب للسلة!'); go('cart'); } else { toast('عذراً، الأصناف لم تعد متوفرة.'); }
 }
 
+// 🟢 الفاتورة المحدثة مع الشعار والعلامة المائية
 window.printInvoice = async function(orderId) {
   const { db, doc, getDoc } = window.fireDB;
   try {
@@ -458,55 +421,65 @@ window.printInvoice = async function(orderId) {
     const o = d.data();
     const date = new Date(o.createdAt).toLocaleString('ar-EG');
     
+    // الشعار (صورة أو SVG)
+    const logoHtml = CONFIG.logo ? `<img src="${CONFIG.logo}" style="height: 70px; max-width: 200px; object-fit: contain;">` : 
+      `<svg width="60" height="60" viewBox="0 0 24 24" fill="#e67e22"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z" /></svg>`;
+
+    // العلامة المائية
+    const watermarkHtml = CONFIG.logo ? `<img src="${CONFIG.logo}" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width: 400px; opacity: 0.05; z-index: 0; pointer-events: none;">` : '';
+
     let html = `
-      <div style="font-family:'Tajawal',sans-serif; padding: 30px; color: #0f172a; background: #fff; max-width: 800px; margin: 0 auto; position: relative;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 3px solid #e67e22; padding-bottom: 20px; margin-bottom: 20px;">
-          <div>
-            <svg width="60" height="60" viewBox="0 0 24 24" fill="#e67e22"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z" /></svg>
-            <h1 style="margin: 10px 0 0; font-size: 28px; color: #e67e22; font-weight: 800;">مطعم السلطان</h1>
-            <p style="margin: 5px 0 0; font-size: 14px; color: #64748b;">أشهى المشاوي والمناسف في إدلب</p>
+      <div style="font-family:'Tajawal',sans-serif; padding: 30px; color: #0f172a; background: #fff; max-width: 800px; margin: 0 auto; position: relative; overflow: hidden;">
+        ${watermarkHtml}
+        <div style="position: relative; z-index: 1;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 3px solid #e67e22; padding-bottom: 20px; margin-bottom: 20px;">
+            <div>
+              ${logoHtml}
+              <h1 style="margin: 10px 0 0; font-size: 28px; color: #e67e22; font-weight: 800;">مطعم السلطان</h1>
+              <p style="margin: 5px 0 0; font-size: 14px; color: #64748b;">أشهى المشاوي والمناسف في إدلب</p>
+            </div>
+            <div style="text-align: left;">
+              <h2 style="margin: 0; font-size: 24px; color: #0f172a;">فاتورة طلب</h2>
+              <p style="margin: 5px 0 0; font-size: 14px;"><b>رقم الطلب:</b> #${orderId.slice(-6).toUpperCase()}</p>
+              <p style="margin: 5px 0 0; font-size: 14px;"><b>التاريخ:</b> ${date}</p>
+              <p style="margin: 5px 0 0; font-size: 14px;"><b>الهاتف:</b> ${CONFIG.whatsapp}</p>
+            </div>
           </div>
-          <div style="text-align: left;">
-            <h2 style="margin: 0; font-size: 24px; color: #0f172a;">فاتورة طلب</h2>
-            <p style="margin: 5px 0 0; font-size: 14px;"><b>رقم الطلب:</b> #${orderId.slice(-6).toUpperCase()}</p>
-            <p style="margin: 5px 0 0; font-size: 14px;"><b>التاريخ:</b> ${date}</p>
-            <p style="margin: 5px 0 0; font-size: 14px;"><b>الهاتف:</b> ${CONFIG.whatsapp}</p>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+            <h3 style="margin: 0 0 10px; font-size: 16px; color: #e67e22;">معلومات العميل</h3>
+            <table style="width: 100%; font-size: 14px;">
+              <tr><td style="padding: 4px 0;"><b>الاسم:</b> ${esc(o.customer_name)}</td><td style="padding: 4px 0;"><b>الهاتف:</b> ${esc(o.phone)}</td></tr>
+              <tr><td colspan="2" style="padding: 4px 0;"><b>العنوان:</b> ${esc(o.address)}</td></tr>
+            </table>
           </div>
-        </div>
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
-          <h3 style="margin: 0 0 10px; font-size: 16px; color: #e67e22;">معلومات العميل</h3>
-          <table style="width: 100%; font-size: 14px;">
-            <tr><td style="padding: 4px 0;"><b>الاسم:</b> ${esc(o.customer_name)}</td><td style="padding: 4px 0;"><b>الهاتف:</b> ${esc(o.phone)}</td></tr>
-            <tr><td colspan="2" style="padding: 4px 0;"><b>العنوان:</b> ${esc(o.address)}</td></tr>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:25px; text-align:right;">
+            <thead>
+              <tr style="background-color: #e67e22; color: #fff;">
+                <th style="padding: 12px; border: 1px solid #d35400;">الصنف</th>
+                <th style="padding: 12px; border: 1px solid #d35400; text-align:center;">الكمية</th>
+                <th style="padding: 12px; border: 1px solid #d35400; text-align:left;">الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${o.items.map(it => {
+                const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : '';
+                return `<tr>
+                  <td style="padding: 12px; border: 1px solid #e2e8f0;">${it.name} ${w}</td>
+                  <td style="padding: 12px; border: 1px solid #e2e8f0; text-align:center;">${it.qty}</td>
+                  <td style="padding: 12px; border: 1px solid #e2e8f0; text-align:left;">${fmt(it.total)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
           </table>
-        </div>
-        <table style="width:100%; border-collapse:collapse; margin-bottom:25px; text-align:right;">
-          <thead>
-            <tr style="background-color: #e67e22; color: #fff;">
-              <th style="padding: 12px; border: 1px solid #d35400;">الصنف</th>
-              <th style="padding: 12px; border: 1px solid #d35400; text-align:center;">الكمية</th>
-              <th style="padding: 12px; border: 1px solid #d35400; text-align:left;">الإجمالي</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${o.items.map(it => {
-              const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : '';
-              return `<tr>
-                <td style="padding: 12px; border: 1px solid #e2e8f0;">${it.name} ${w}</td>
-                <td style="padding: 12px; border: 1px solid #e2e8f0; text-align:center;">${it.qty}</td>
-                <td style="padding: 12px; border: 1px solid #e2e8f0; text-align:left;">${fmt(it.total)}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-        <div style="display:flex; justify-content:flex-end; margin-bottom: 40px;">
-          <div style="background: #fff3e0; border: 2px solid #e67e22; padding: 15px 30px; border-radius: 8px; text-align:center;">
-            <span style="font-size: 16px; color: #64748b; display:block; margin-bottom:5px;">الإجمالي الكلي</span>
-            <span style="font-size: 24px; font-weight: 800; color: #e67e22;">${fmt(o.total)}</span>
+          <div style="display:flex; justify-content:flex-end; margin-bottom: 40px;">
+            <div style="background: #fff3e0; border: 2px solid #e67e22; padding: 15px 30px; border-radius: 8px; text-align:center;">
+              <span style="font-size: 16px; color: #64748b; display:block; margin-bottom:5px;">الإجمالي الكلي</span>
+              <span style="font-size: 24px; font-weight: 800; color: #e67e22;">${fmt(o.total)}</span>
+            </div>
           </div>
-        </div>
-        <div style="text-align:center; font-size: 14px; color: #64748b; border-top: 1px dashed #e2e8f0; padding-top: 20px;">
-          <p style="margin:0;">شكراً لتعاملكم معنا! نتمنى لكم وجبة شهية.</p>
+          <div style="text-align:center; font-size: 14px; color: #64748b; border-top: 1px dashed #e2e8f0; padding-top: 20px;">
+            <p style="margin:0;">شكراً لتعاملكم معنا! نتمنى لكم وجبة شهية.</p>
+          </div>
         </div>
       </div>
     `;
@@ -534,7 +507,6 @@ function renderAdmin(app){
     return; 
   }
 
-  // 🟢 تعديل شكل زر التنبيهات ليعكس حالته
   const isNotifEnabled = state.notificationsEnabled && Notification.permission === 'granted';
   const btnClass = isNotifEnabled ? 'btn-green' : 'btn-secondary';
   const btnIcon = isNotifEnabled ? 'fa-bell' : 'fa-bell-slash';
@@ -543,14 +515,13 @@ function renderAdmin(app){
   app.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
       <h2 class="page-title" style="margin:0">لوحة التحكم</h2>
-      <button class="btn-sm ${btnClass}" onclick="toggleNotifications()" style="padding:10px 15px">
-        <i class="fa-solid ${btnIcon}"></i> ${btnText}
-      </button>
+      <button class="btn-sm ${btnClass}" onclick="toggleNotifications()" style="padding:10px 15px"><i class="fa-solid ${btnIcon}"></i> ${btnText}</button>
     </div>
     <div class="admin-tabs">
       <button class="admin-tab ${state.adminView==='orders'?'active':''}" onclick="setAdminView('orders')">الطلبات</button>
       <button class="admin-tab ${state.adminView==='dashboard'?'active':''}" onclick="setAdminView('dashboard')">الإحصائيات</button>
       <button class="admin-tab ${state.adminView==='manage_menu'?'active':''}" onclick="setAdminView('manage_menu')">إدارة القائمة</button>
+      <button class="admin-tab ${state.adminView==='appearance'?'active':''}" onclick="setAdminView('appearance')">المظهر والشعار</button>
       <button class="admin-tab ${state.adminView==='settings'?'active':''}" onclick="setAdminView('settings')">الإعدادات</button>
     </div>
     <div id="admin-content"></div>`;
@@ -595,21 +566,15 @@ function renderAdminContent(){
         <h3 style="margin-top:0">الأصناف الأكثر مبيعاً</h3>
         <canvas id="topItemsChart" height="200"></canvas>
       </div>`;
-      
     const itemCounts = {};
-    state.adminOrders.forEach(o => {
-      o.items.forEach(it => { itemCounts[it.name] = (itemCounts[it.name] || 0) + it.qty; });
-    });
+    state.adminOrders.forEach(o => { o.items.forEach(it => { itemCounts[it.name] = (itemCounts[it.name] || 0) + it.qty; }); });
     const sortedItems = Object.entries(itemCounts).sort((a,b) => b[1] - a[1]).slice(0, 5);
-    const labels = sortedItems.map(i => i[0]);
-    const data = sortedItems.map(i => i[1]);
-
+    const labels = sortedItems.map(i => i[0]); const data = sortedItems.map(i => i[1]);
     setTimeout(() => {
       const ctx = document.getElementById('topItemsChart').getContext('2d');
       if(state.chartInstance) state.chartInstance.destroy();
       state.chartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: { labels: labels, datasets: [{ label: 'الكمية المباعة', data: data, backgroundColor: '#e67e22', borderRadius: 6 }] },
+        type: 'bar', data: { labels: labels, datasets: [{ label: 'الكمية المباعة', data: data, backgroundColor: '#e67e22', borderRadius: 6 }] },
         options: { responsive: true, plugins: { legend: { display: false } } }
       });
     }, 100);
@@ -621,20 +586,68 @@ function renderAdminContent(){
         <label>اسم الصنف <input type="text" id="new-name" placeholder="مثال: كباب دجاج"></label>
         <label>القسم <select id="new-cat"><option value="kilo">الكيلو</option><option value="mansaf">المناسف</option><option value="sandwich">السندويش</option></select></label>
         <label>السعر <input type="number" id="new-price" placeholder="مثال: 1000"></label>
-        <label>رابط الصورة (URL) <input type="url" id="new-img" placeholder="https://..."></label>
+        <div style="margin-bottom:16px; text-align:center;">
+            <label for="new-img-file" class="btn-secondary" style="cursor:pointer; display:inline-flex; padding:12px 24px; margin:0; color:var(--primary); border-color:var(--primary)"><i class="fa-solid fa-camera"></i> اختيار صورة من الجوال</label>
+            <input type="file" id="new-img-file" accept="image/*" style="display:none" onchange="previewAddImage(this)">
+            <img id="new-img-preview" style="display:none; width:80px; height:80px; object-fit:cover; border-radius:8px; margin:10px auto; border:1px solid var(--border)">
+            <input type="hidden" id="new-img-base64">
+        </div>
         <button class="btn-primary" onclick="addNewItem()">إضافة الصنف</button>
       </div>
       <div class="card">
         <h3 style="margin-top:0">تعديل / حذف الأصناف</h3>
         ${CONFIG.menu.map(m => `
           <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;flex-wrap:wrap">
+            <img src="${esc(m.image || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png')}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;">
             <input type="text" value="${esc(m.name)}" onchange="updateItem('${m.id}', 'name', this.value)" style="flex:1;margin:0;min-width:120px">
             <input type="number" value="${m.price}" onchange="updateItem('${m.id}', 'price', this.value)" style="width:80px;margin:0">
-            <input type="url" value="${esc(m.image||'')}" onchange="updateItem('${m.id}', 'image', this.value)" placeholder="رابط الصورة" style="flex:1;margin:0;min-width:120px;font-size:12px">
+            <label for="file-${m.id}" class="btn-secondary btn-sm" style="margin:0; cursor:pointer; padding:8px"><i class="fa-solid fa-image"></i> تغيير</label>
+            <input type="file" id="file-${m.id}" accept="image/*" style="display:none" onchange="changeItemImage('${m.id}', this)">
             <button class="btn-secondary btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="deleteItem('${m.id}')"><i class="fa-solid fa-trash"></i></button>
           </div>
         `).join('')}
       </div>`;
+  }
+  // 🟢 التبويب الجديد: المظهر والشعار
+  else if (state.adminView === 'appearance') {
+    const logoPreview = CONFIG.logo ? `<img src="${CONFIG.logo}" style="max-width:120px; max-height:120px; object-fit:contain; margin-bottom:10px; border-radius:8px;">` : `<div style="width:80px;height:80px;background:var(--bg);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="fa-solid fa-image" style="font-size:30px;color:var(--text-muted)"></i></div>`;
+    
+    const iconKeys = [
+        { key: 'home', label: 'الرئيسية', defaultClass: 'fa-house' },
+        { key: 'menu', label: 'القائمة', defaultClass: 'fa-utensils' },
+        { key: 'cart', label: 'السلة', defaultClass: 'fa-cart-shopping' },
+        { key: 'my_orders', label: 'طلباتي', defaultClass: 'fa-clipboard-list' },
+        { key: 'assistant', label: 'المساعد', defaultClass: 'fa-comment-dots' }
+    ];
+
+    c.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <h3 style="margin-top:0">شعار المطعم (يظهر بالفاتورة والرئيسية)</h3>
+        ${logoPreview}
+        <div>
+            <label for="logo-file" class="btn-secondary" style="cursor:pointer; display:inline-flex; padding:10px 20px; color:var(--primary); border-color:var(--primary)"><i class="fa-solid fa-upload"></i> رفع شعار جديد</label>
+            <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="uploadLogo(this)">
+            ${CONFIG.logo ? `<button class="btn-secondary" style="color:var(--danger); border-color:var(--danger); margin-top:10px; display:inline-flex;" onclick="removeLogo()"><i class="fa-solid fa-trash"></i> إزالة الشعار</button>` : ''}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">تخصيص أيقونات الموقع</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">ارفع صورة صغيرة لكل أيقونة لتظهر في شريط التنقل السفلي والواجهة.</p>
+        <div class="icon-settings-grid">
+            ${iconKeys.map(item => {
+                const hasCustom = CONFIG.icons && CONFIG.icons[item.key];
+                const preview = hasCustom ? `<img src="${CONFIG.icons[item.key]}">` : `<i class="fa-solid ${item.defaultClass}" style="font-size:24px; color:var(--text-muted); margin-bottom:8px; display:inline-block;"></i>`;
+                return `<div class="icon-setting-item">
+                    ${preview}
+                    <div style="font-size:12px; font-weight:700; margin-bottom:8px;">${item.label}</div>
+                    <label for="icon-${item.key}" class="btn-secondary btn-sm" style="margin:0; cursor:pointer; font-size:11px; padding:4px 8px;"><i class="fa-solid fa-pen"></i> تعديل</label>
+                    <input type="file" id="icon-${item.key}" accept="image/*" style="display:none" onchange="uploadIcon('${item.key}', this)">
+                </div>`;
+            }).join('')}
+        </div>
+      </div>
+    `;
   }
   else if (state.adminView === 'settings') {
     c.innerHTML = `
@@ -666,94 +679,61 @@ function renderAdminContent(){
 function checkPass(){ if(document.getElementById('pass').value === CONFIG.adminPass){ state.adminAuthed = true; render(); } else toast('كلمة مرور خاطئة'); }
 async function updateStatus(id, status){ await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status }); toast('تم التحديث'); }
 async function saveSettings(){ CONFIG.whatsapp = document.getElementById('set-wa').value; CONFIG.adminPass = document.getElementById('set-pass').value; await saveConfig(); toast('تم الحفظ'); }
-
 async function saveConfig(){ await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); }
-async function addNewItem(){ 
-  const name = document.getElementById('new-name').value; const cat = document.getElementById('new-cat').value; const price = parseFloat(document.getElementById('new-price').value); const image = document.getElementById('new-img').value;
-  if(!name || !price) return toast('املأ البيانات'); CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price, image }); await saveConfig(); renderAdminContent(); toast('تمت الإضافة'); 
+
+// 🟢 دوال رفع الشعار والأيقونات
+function compressImage(file, maxSize = 400) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width; let height = img.height;
+        if (width > height && width > maxSize) { height *= maxSize / width; width = maxSize; } 
+        else if (height > maxSize) { width *= maxSize / height; height = maxSize; }
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const base64Str = canvas.toDataURL('image/png'); // استخدمنا png للحفاظ على شفافية الشعار
+        resolve(base64Str);
+      };
+      img.onerror = (err) => reject(err);
+    };
+    reader.onerror = (err) => reject(err);
+  });
 }
-async function updateItem(id, field, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ it[field] = field==='price' ? parseFloat(val) : val; await saveConfig(); toast('تم التعديل'); } }
-async function deleteItem(id){ if(confirm('هل أنت متأكد من الحذف؟')){ CONFIG.menu = CONFIG.menu.filter(m=>m.id!==id); await saveConfig(); renderAdminContent(); toast('تم الحذف'); } }
 
-async function addPromo() {
-  const code = document.getElementById('new-promo-code').value.trim().toUpperCase(); const disc = parseFloat(document.getElementById('new-promo-disc').value);
-  if(!code || !disc) return toast('املأ بيانات الكوبون'); if(!CONFIG.promos) CONFIG.promos = [];
-  CONFIG.promos.push({ code, discount: disc }); await saveConfig(); renderAdminContent(); toast('تم إضافة الكوبون');
-}
-async function deletePromo(index) { CONFIG.promos.splice(index, 1); await saveConfig(); renderAdminContent(); toast('تم حذف الكوبون'); }
-
-// 🟢 التعديل الجديد: دالة تفعيل وكتم الإشعارات
-window.toggleNotifications = async function() {
-  if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات');
-
-  if (state.notificationsEnabled) {
-    // كتم الإشعارات
-    state.notificationsEnabled = false;
-    localStorage.setItem('notifsEnabled', 'false');
-    toast('تم كتم الإشعارات');
-    render(); // لتحديث شكل الزر
-  } else {
-    // محاولة تفعيل الإشعارات
-    const perm = await Notification.requestPermission();
-    if (perm === 'granted') {
-      state.notificationsEnabled = true;
-      localStorage.setItem('notifsEnabled', 'true');
-      toast('تم تفعيل الإشعارات بنجاح!');
-      
-      try {
-        // جلب التوكن (مطلوب لاحقاً للإشعارات في الخلفية)
-        const token = await window.fireDB.getToken(window.fireDB.messaging, { vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI' });
-        if (token) console.log("FCM Token:", token);
-      } catch(e) { console.log('FCM Error:', e); }
-      
-    } else {
-      toast('يرجى السماح بالإشعارات من إعدادات المتصفح');
+window.uploadLogo = async function(input) {
+    if (input.files && input.files[0]) {
+        toast('جاري معالجة الشعار...');
+        try {
+            const base64 = await compressImage(input.files[0], 300); // مقاس مناسب للشعار
+            CONFIG.logo = base64;
+            await saveConfig();
+            toast('تم حفظ الشعار بنجاح!');
+            renderAdminContent();
+        } catch(e) { toast('خطأ في معالجة الشعار'); }
     }
-    render(); // لتحديث شكل الزر
-  }
-};
-
-function renderAssistant(app){
-  app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
-    <div class="chat-box" id="chat-box" style="height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px">
-      <div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">مرحباً بك! أنا مساعدك الذكي. أخبرني بعدد الأشخاص والميزانية وسأقترح لك وجبة، أو اسألني عن مشكلة في الموقع.</div>
-    </div>
-    <form class="chat-input" id="chat-form" style="display:flex;gap:8px">
-      <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا..." style="flex:1;border-radius:20px;margin:0">
-      <button type="submit" style="width:50px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:20px"><i class="fa-solid fa-paper-plane"></i></button>
-    </form>`;
-  document.getElementById('chat-form').onsubmit = (e)=>{
-    e.preventDefault(); const inp = document.getElementById('chat-input'); const txt = inp.value.trim(); if(!txt) return; inp.value = '';
-    const box = document.getElementById('chat-box'); box.innerHTML += `<div class="msg user" style="align-self:flex-end;background:var(--primary);color:#fff;padding:10px 14px;border-radius:12px;max-width:80%">${esc(txt)}</div>`;
-    box.scrollTop = box.scrollHeight;
-    setTimeout(() => { const reply = askLocalAI(txt); box.innerHTML += `<div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">${esc(reply)}</div>`; box.scrollTop = box.scrollHeight; }, 600);
-  };
 }
 
-function askLocalAI(msg) {
-  const m = msg.toLowerCase();
-  if (m.includes('موقع') || m.includes('gps')) return "لتحديد موقعك: تأكد من تفعيل GPS، ثم اضغط على 'تحديد موقعي' في السلة واسمح للمتصفح بالوصول.";
-  if (m.includes('تأخير') || m.includes('وين طلبي')) return `يمكنك مراسلة الإدارة على الواتساب ${CONFIG.whatsapp} للاستفسار، أو تتبع طلبك من قسم 'طلباتي'.`;
-  
-  let people = null, budget = null;
-  const peopleMatch = m.match(/(\d+)\s*(شخص|اشخاص|أشخاص|نفر)/); if (peopleMatch) people = parseInt(peopleMatch[1]);
-  if (m.includes('شخصين') || m.includes('تنين') || m.includes('2')) people = 2;
-  const budgetMatch = m.match(/(\d{3,})/g); if (budgetMatch) { const nums = budgetMatch.map(Number).filter(n => n !== people); if (nums.length > 0) budget = Math.max(...nums); }
-
-  if (people || budget || m.includes('اقتراح') || m.includes('بدي اكل')) {
-    if (!people) people = 2;
-    let s = `لـ ${people} أشخاص، أقترح عليك:\n`;
-    if (people <= 2) s += "▪️ نصف كيلو شيش طاووق\n▪️ نصف كيلو كباب خاروف\n\n(الكيلو يكفي 3-4 أشخاص).";
-    else if (people <= 4) s += "▪️ كيلو شيش طاووق\n▪️ أو كيلو مشاوي مشكلة";
-    else s += "▪️ منسف فروج كامل (يكفي 4 أشخاص)\n▪️ + كيلو شيش طاووق إضافي";
-    if (budget) s += budget < 1000 ? "\n⚠️ ميزانيتك محدودة، جرب السندويشات (270-550 ل.س)." : `\n💰 تناسب ميزانيتك (${budget} ل.س).`;
-    return s;
-  }
-  return "أهلاً بك! يمكنك سؤالي عن: اقتراح وجبات، حل مشاكل GPS، أو الاستفسار عن الطلبات.";
+window.removeLogo = async function() {
+    if(confirm('هل تريد إزالة الشعار الحالي؟')) {
+        CONFIG.logo = null;
+        await saveConfig(); renderAdminContent(); toast('تمت إزالة الشعار');
+    }
 }
 
-window.onload = async () => { initFirebaseSync(); if(location.hash === '#admin'){ state.tab = 'admin'; } render(); };
-window.addEventListener('hashchange', () => { if(location.hash === '#admin'){ state.tab = 'admin'; render(); } });
-</script>
-</body>
-</html>
+window.uploadIcon = async function(key, input) {
+    if (input.files && input.files[0]) {
+        toast('جاري معالجة الأيقونة...');
+        try {
+            const base64 = await compressImage(input.files[0], 64); // مقاس صغير جداً للأيقونات
+            if(!CONFIG.icons) CONFIG.icons = {};
+            CONFIG.icons[key] = base64;
+            await saveConfig();
+            toast('تم تحديث الأيقونة!');
+            renderAdminContent();
+        } catch(e) { toast('خطأ في معالجة الأيقو
