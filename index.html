@@ -25,7 +25,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Tajaw
 #app { max-width: 600px; margin: 0 auto; padding: 16px 16px calc(90px + env(safe-area-inset-bottom)); min-height: 100vh; }
 
 /* Bottom Nav */
-.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: env(safe-area-inset-bottom); z-index: 50; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); padding-bottom: env(safe-area-inset-bottom); z-index: 50; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
 .nav-btn { background: none; border: none; padding: 8px 0; color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
 .nav-btn.active { color: var(--primary); }
 .nav-btn .icon { font-size: 22px; }
@@ -34,19 +34,17 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Tajaw
 /* UI Elements */
 h2.page-title { font-size: 24px; font-weight: 800; margin: 0 0 16px; }
 .btn-primary { background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: var(--radius); font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; transition: 0.2s; }
-.btn-primary:active { transform: scale(0.98); }
-.btn-green { background: #25D366; color: #fff; border: none; padding: 14px; border-radius: var(--radius); font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;}
-.btn-green:active { transform: scale(0.98); }
+.btn-green { background: #25D366; color: #fff; border: none; padding: 14px; border-radius: var(--radius); font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 12px; border-radius: var(--radius); font-family: inherit; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: block; }
 .btn-sm { padding: 8px 12px; font-size: 14px; border-radius: 8px; width: auto; }
 input, textarea, select { width: 100%; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 15px; margin-top: 6px; outline: none; }
 label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 12px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
 
-/* Menu */
-.hero { background: linear-gradient(135deg, var(--primary), #d35400); padding: 32px 20px; border-radius: 20px; color: #fff; margin-bottom: 24px; text-align: center; }
+/* Hero & Menu */
+.hero { background: linear-gradient(135deg, var(--primary), #d35400); padding: 32px 20px; border-radius: 20px; color: #fff; margin-bottom: 24px; text-align: center; position: relative; }
+.gear-icon { position: absolute; top: 12px; left: 12px; font-size: 22px; cursor: pointer; opacity: 0.4; }
 .menu-item { display: flex; justify-content: space-between; align-items: center; }
-.menu-item h3 { margin: 0 0 4px; font-size: 18px; }
 .weights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .weight-btn { background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text); }
 
@@ -60,39 +58,35 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
 .admin-tab { background: var(--surface); border: 1px solid var(--border); padding: 10px 16px; border-radius: 20px; font-family: inherit; font-weight: 700; cursor: pointer; color: var(--text-muted); white-space: nowrap; }
 .admin-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-.admin-order { border-right: 4px solid var(--primary); }
 .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #fff; display: inline-block; }
 .status-new { background: var(--danger); }
 .status-preparing { background: var(--warning); }
 .status-on_the_way { background: #3b82f6; }
 .status-done { background: var(--success); }
 
-/* My Orders */
+/* My Orders Tracker */
 .order-status-tracker { display: flex; justify-content: space-between; margin: 20px 0; position: relative; }
 .order-status-tracker::before { content: ''; position: absolute; top: 12px; left: 0; right: 0; height: 4px; background: var(--border); z-index: 1; }
-.track-step { position: relative; z-index: 2; text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); width: 25%; }
+.track-step { position: relative; z-index: 2; text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); width: 25%; }
 .track-step .dot { width: 24px; height: 24px; background: var(--surface); border: 4px solid var(--border); border-radius: 50%; margin: 0 auto 8px; }
 .track-step.active .dot { border-color: var(--primary); background: var(--primary); }
 .track-step.active { color: var(--primary); }
 
-/* Print CSS */
 @media print {
   body * { visibility: hidden; }
   #print-area, #print-area * { visibility: visible; }
   #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
-  .no-print { display: none !important; }
 }
 </style>
 </head>
 <body>
 <main id="app"></main>
 <nav id="bottomnav" class="bottom-nav"></nav>
-<div id="toast"></div>
+<div id="toast" style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 24px;border-radius:30px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:1000"></div>
 
-<!-- Firebase -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDjKdlb9TlBD58oH62xx2h2WLuby6HHHY4",
@@ -105,13 +99,12 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, getDocs, query, where };
+  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc };
 </script>
 
 <script>
 const DEFAULT_CONFIG = {
-  whatsapp: '963981284178',
-  adminPass: 'sultan2024',
+  whatsapp: '963981284178', adminPass: 'sultan2024',
   menu: [
     { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300 },
     { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300 },
@@ -139,7 +132,7 @@ let MY_ORDERS = JSON.parse(localStorage.getItem('sultan_my_orders')) || [];
 const state = {
   tab: 'home', cart: {}, category: 'kilo',
   location: null, watchId: null, adminAuthed: false,
-  adminView: 'orders', adminOrders: [], chatHistory: []
+  adminView: 'orders', adminOrders: []
 };
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -150,7 +143,6 @@ function cartEntries(){ return Object.entries(state.cart).map(([key,e])=>{ const
 function cartTotal(){ return cartEntries().reduce((s,e)=>s+e.lineTotal,0); }
 function cartCount(){ return Object.values(state.cart).reduce((s,e)=>s+e.qty,0); }
 
-// ===== Firebase Sync =====
 async function initFirebaseSync(){
   const { db, doc, onSnapshot, setDoc, collection } = window.fireDB;
   onSnapshot(doc(db, "settings", "config"), (docSnap) => {
@@ -167,20 +159,25 @@ async function initFirebaseSync(){
     state.adminOrders = orders;
     if(state.tab === 'admin' && state.adminAuthed && state.adminView === 'orders'){
       renderAdminContent();
-      if(!wasEmpty && orders.length > 0 && orders[0].status === 'new') playNotificationSound();
+      if(!wasEmpty && orders.length > 0 && orders[0].status === 'new') {
+        new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{});
+        if(Notification.permission === "granted") new Notification("طلب جديد!", { body: "وصل طلب جديد إلى مطعم السلطان." });
+      }
     }
   });
 }
 
-// ===== UI Render =====
 function renderNav(){
-  const tabs = [
+  let tabs = [
     { id:'home', icon:'🏠', label:'الرئيسية' },
     { id:'menu', icon:'🍢', label:'القائمة' },
     { id:'cart', icon:'🛒', label:'السلة' },
     { id:'my_orders', icon:'📋', label:'طلباتي' },
     { id:'assistant', icon:'💬', label:'المساعد' }
   ];
+  // إضافة تبويب الإدارة فقط إذا كان الأدمن مسجل دخول
+  if(state.adminAuthed) tabs.push({ id:'admin', icon:'⚙️', label:'الإدارة' });
+
   document.getElementById('bottomnav').innerHTML = tabs.map(t=>`
     <button class="nav-btn ${state.tab===t.id?'active':''}" onclick="go('${t.id}')">
       <span class="icon">${t.icon}</span><span>${t.label}</span>
@@ -188,7 +185,9 @@ function renderNav(){
     </button>`).join('');
   const b = document.getElementById('cart-badge'); if(b){ const c = cartCount(); b.textContent = c; b.style.display = c>0 ? '' : 'none'; }
 }
+
 function go(tab){ state.tab = tab; if(tab !== 'cart' && state.watchId != null){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; } render(); }
+
 function render(){
   renderNav(); const app = document.getElementById('app');
   if (state.tab === 'home') renderHome(app);
@@ -200,10 +199,12 @@ function render(){
   window.scrollTo({ top:0, behavior:'instant' });
 }
 
-// ===== Pages =====
 function renderHome(app){
   app.innerHTML = `
-    <section class="hero"><h1>مطعم السلطان 👑</h1><p style="margin:0;opacity:0.9">أشهى المشاوي والمناسف في إدلب</p></section>
+    <section class="hero">
+      <span class="gear-icon" onclick="go('admin')">⚙️</span>
+      <h1>مطعم السلطان 👑</h1><p style="margin:0;opacity:0.9">أشهى المشاوي والمناسف في إدلب</p>
+    </section>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <button class="card" style="border:none;cursor:pointer" onclick="go('menu')"><span style="font-size:32px">🍢</span><br><b style="color:var(--text)">القائمة</b></button>
       <button class="card" style="border:none;cursor:pointer" onclick="go('assistant')"><span style="font-size:32px">🤖</span><br><b style="color:var(--text)">المساعد</b></button>
@@ -227,7 +228,7 @@ function renderMenuList(){
                               : `<button class="btn-primary btn-sm" style="margin-top:12px" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
     return `<div class="card menu-item" style="flex-direction:column;align-items:stretch">
               <div style="display:flex;justify-content:space-between;align-items:center">
-                <h3>${esc(item.name)}</h3><span style="color:var(--primary);font-weight:800">${fmt(item.price)}${isKilo?' / ك':''}</span>
+                <h3 style="margin:0">${esc(item.name)}</h3><span style="color:var(--primary);font-weight:800">${fmt(item.price)}${isKilo?' / ك':''}</span>
               </div>${weightBtns}</div>`;
   }).join('');
 }
@@ -275,11 +276,7 @@ function renderCart(app){
   </form>`;
 }
 function changeQty(k, d){ state.cart[k].qty += d; if(state.cart[k].qty <= 0) delete state.cart[k]; render(); }
-function startLoc(){ /* same as before */ 
-  const st = document.getElementById('loc-status'); if(!navigator.geolocation) return st.innerHTML = 'غير مدعوم';
-  st.textContent = 'جاري التحديد...';
-  state.watchId = navigator.geolocation.watchPosition(pos => { const acc = pos.coords.accuracy; state.location = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc }; st.innerHTML = `✅ تم (دقة ${Math.round(acc)} م)`; if(acc <= 20 && state.watchId){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; } }, err => st.innerHTML = '❌ تعذر التحديد', { enableHighAccuracy:true, maximumAge:0, timeout:15000 });
-}
+function startLoc(){ const st = document.getElementById('loc-status'); if(!navigator.geolocation) return st.innerHTML = 'غير مدعوم'; st.textContent = 'جاري التحديد...'; state.watchId = navigator.geolocation.watchPosition(pos => { const acc = pos.coords.accuracy; state.location = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc }; st.innerHTML = `✅ تم (دقة ${Math.round(acc)} م)`; if(acc <= 20 && state.watchId){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; } }, err => st.innerHTML = '❌ تعذر التحديد', { enableHighAccuracy:true, maximumAge:0, timeout:15000 }); }
 
 async function submitOrder(e, method){
   e.preventDefault();
@@ -298,10 +295,7 @@ async function submitOrder(e, method){
   };
 
   try {
-    // الحفظ في Firebase وإرجاع الـ ID
     const docRef = await window.fireDB.addDoc(window.fireDB.collection(window.fireDB.db, "orders"), payload);
-    
-    // حفظ الـ ID في ذاكرة الجوال المحلية لتتبع الطلبات
     MY_ORDERS.push(docRef.id);
     localStorage.setItem('sultan_my_orders', JSON.stringify(MY_ORDERS));
 
@@ -319,96 +313,79 @@ async function submitOrder(e, method){
   } catch(err){ toast('حدث خطأ، حاول مجدداً'); } finally { btn.disabled = false; btn.textContent = oldText; }
 }
 
-// ===== My Orders (تتبع الطلبات) =====
 function renderMyOrders(app){
   app.innerHTML = `<h2 class="page-title">طلباتي</h2><div id="my-orders-list"><p>جاري التحميل...</p></div>`;
   const list = document.getElementById('my-orders-list');
   
   if(MY_ORDERS.length === 0) {
-    list.innerHTML = `<div class="card" style="text-align:center"><p>ليس لديك طلبات سابقة على هذا الجهاز.</p><button class="btn-primary" onclick="go('menu')">اطلب الآن</button></div>`;
+    list.innerHTML = `<div class="card" style="text-align:center"><p>ليس لديك طلبات سابقة.</p><button class="btn-primary" onclick="go('menu')">اطلب الآن</button></div>`;
     return;
   }
 
-  // جلب الطلبات من Firebase بناءً على الـ IDs المحفوظة
   const { db, doc, getDoc } = window.fireDB;
   Promise.all(MY_ORDERS.map(id => getDoc(doc(db, "orders", id)))).then(docs => {
-    const orders = docs.filter(d => d.exists()).map(d => ({id: d.id, ...d.data()})).reverse(); // الأحدث أولاً
-    
+    const orders = docs.filter(d => d.exists()).map(d => ({id: d.id, ...d.data()})).reverse();
     list.innerHTML = orders.map(o => {
       const date = new Date(o.createdAt).toLocaleString('ar-EG');
-      let statusStep = 1; let statusText = 'قيد المراجعة';
-      if(o.status === 'preparing') { statusStep = 2; statusText = 'قيد التحضير'; }
-      if(o.status === 'on_the_way') { statusStep = 3; statusText = 'في الطريق'; }
-      if(o.status === 'done') { statusStep = 4; statusText = 'تم التوصيل'; }
+      let step = 1;
+      if(o.status === 'preparing') step = 2;
+      if(o.status === 'on_the_way') step = 3;
+      if(o.status === 'done') step = 4;
 
       return `<div class="card">
         <div style="display:flex;justify-content:space-between;margin-bottom:12px">
-          <b>طلب #${o.id.slice(-4).toUpperCase()}</b>
-          <small style="color:var(--text-muted)">${date}</small>
+          <b>طلب #${o.id.slice(-4).toUpperCase()}</b><small style="color:var(--text-muted)">${date}</small>
         </div>
-        
-        <!-- شريط التتبع -->
         <div class="order-status-tracker">
-          <div class="track-step ${statusStep >= 1 ? 'active' : ''}"><div class="dot"></div>مراجعة</div>
-          <div class="track-step ${statusStep >= 2 ? 'active' : ''}"><div class="dot"></div>تحضير</div>
-          <div class="track-step ${statusStep >= 3 ? 'active' : ''}"><div class="dot"></div>توصيل</div>
-          <div class="track-step ${statusStep >= 4 ? 'active' : ''}"><div class="dot"></div>تم</div>
+          <div class="track-step ${step >= 1 ? 'active' : ''}"><div class="dot"></div>مراجعة</div>
+          <div class="track-step ${step >= 2 ? 'active' : ''}"><div class="dot"></div>تحضير</div>
+          <div class="track-step ${step >= 3 ? 'active' : ''}"><div class="dot"></div>توصيل</div>
+          <div class="track-step ${step >= 4 ? 'active' : ''}"><div class="dot"></div>تم</div>
         </div>
-        
         <div style="background:var(--bg);padding:12px;border-radius:8px;margin-bottom:12px">
           ${o.items.map(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; return `▪️ ${it.name}${w} × ${it.qty}`; }).join('<br>')}
           <div style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;font-weight:800">الإجمالي: ${fmt(o.total)}</div>
         </div>
-        
         <button class="btn-secondary" onclick="printInvoice('${o.id}')">🖨️ طباعة الفاتورة (PDF)</button>
       </div>`;
     }).join('');
   });
 }
 
-// دالة الطباعة
 window.printInvoice = function(orderId) {
-  const order = state.adminOrders.find(o => o.id === orderId) || null; // قد لا يكون موجوداً في state إذا كان عميلاً
-  // نجلب الطلب من القائمة المعروضة أو نبحث عنه
-  // للتبسيط، سنعتمد على البيانات المخزنة في الصفحة أو نعيد جلبها. 
-  // الأسهل: بناء فاتورة من البيانات المتاحة في زر الطباعة
   const { db, doc, getDoc } = window.fireDB;
   getDoc(doc(db, "orders", orderId)).then(d => {
     if(!d.exists()) return;
     const o = d.data();
     const date = new Date(o.createdAt).toLocaleString('ar-EG');
-    
     let html = `<div id="print-area" dir="rtl" style="font-family:'Tajawal',sans-serif;padding:20px;">
       <div style="text-align:center;margin-bottom:20px;border-bottom:2px solid #000;padding-bottom:10px">
-        <h1 style="margin:0">مطعم السلطان</h1>
-        <p>إدلب - سوريا | هاتف: ${CONFIG.whatsapp}</p>
-        <h2>فاتورة طلب</h2>
+        <h1 style="margin:0">مطعم السلطان</h1><p>إدلب - سوريا | هاتف: ${CONFIG.whatsapp}</p><h2>فاتورة طلب</h2>
       </div>
       <p><b>رقم الطلب:</b> ${orderId.slice(-6).toUpperCase()}</p>
       <p><b>التاريخ:</b> ${date}</p>
       <p><b>العميل:</b> ${esc(o.customer_name)} | <b>الهاتف:</b> ${esc(o.phone)}</p>
-      <p><b>العنوان:</b> ${esc(o.address)}</p>
-      <br>
+      <p><b>العنوان:</b> ${esc(o.address)}</p><br>
       <table style="width:100%;border-collapse:collapse;text-align:right">
         <tr style="border-bottom:1px solid #000"><th>الصنف</th><th>الكمية/الوزن</th><th>السعر</th></tr>
         ${o.items.map(it => `<tr><td style="padding:8px 0">${it.name}</td><td>${it.qty} ${it.weight ? '('+WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]+')' : ''}</td><td>${fmt(it.total)}</td></tr>`).join('')}
       </table>
       <h3 style="text-align:left;border-top:2px solid #000;padding-top:10px;margin-top:20px">الإجمالي: ${fmt(o.total)}</h3>
-      <p style="text-align:center;margin-top:40px">شكراً لطلبكم! نتمنى لكم وجبة شهية.</p>
+      <p style="text-align:center;margin-top:40px">شكراً لطلبكم!</p>
     </div>`;
-    
     const oldBody = document.body.innerHTML;
     document.body.innerHTML = html;
     window.print();
     document.body.innerHTML = oldBody;
-    // إعادة ربط الأحداث بعد استعادة الصفحة
     initFirebaseSync(); render(); 
   });
 };
 
-// ===== Admin Dashboard =====
 function renderAdmin(app){
-  if(!state.adminAuthed){ app.innerHTML = `<h2 class="page-title">الإدارة</h2><div class="card"><input type="password" id="pass" placeholder="كلمة المرور"><button class="btn-primary" style="margin-top:12px" onclick="checkPass()">دخول</button></div>`; return; }
+  if(!state.adminAuthed){ 
+    app.innerHTML = `<h2 class="page-title">الإدارة</h2><div class="card"><input type="password" id="pass" placeholder="كلمة المرور"><button class="btn-primary" style="margin-top:12px" onclick="checkPass()">دخول</button></div>`; 
+    return; 
+  }
   app.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
       <h2 class="page-title" style="margin:0">لوحة التحكم</h2>
@@ -432,7 +409,7 @@ function renderAdminContent(){
     if(state.adminOrders.length === 0) { c.innerHTML = '<div class="card">لا توجد طلبات بعد.</div>'; return; }
     c.innerHTML = state.adminOrders.map(o=>{
       const date = new Date(o.createdAt).toLocaleTimeString('ar-EG');
-      return `<div class="card admin-order">
+      return `<div class="card admin-order" style="border-right:4px solid var(--primary)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span class="status-badge status-${o.status}">${o.status === 'new' ? 'جديد 🔴' : o.status === 'preparing' ? 'قيد التحضير' : o.status === 'on_the_way' ? 'في الطريق' : 'مكتمل'}</span>
           <small>${date}</small>
@@ -492,25 +469,16 @@ function checkPass(){ if(document.getElementById('pass').value === CONFIG.adminP
 async function updateStatus(id, status){ await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status }); toast('تم التحديث'); }
 async function saveSettings(){ CONFIG.whatsapp = document.getElementById('set-wa').value; CONFIG.adminPass = document.getElementById('set-pass').value; await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); toast('تم الحفظ'); }
 
-// إدارة القائمة (إضافة/حذف/تعديل)
 async function saveConfig(){ await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); }
-async function addNewItem(){
-  const name = document.getElementById('new-name').value;
-  const cat = document.getElementById('new-cat').value;
-  const price = parseFloat(document.getElementById('new-price').value);
-  if(!name || !price) return toast('املأ البيانات');
-  CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price });
-  await saveConfig(); renderAdminContent(); toast('تمت الإضافة');
-}
+async function addNewItem(){ const name = document.getElementById('new-name').value; const cat = document.getElementById('new-cat').value; const price = parseFloat(document.getElementById('new-price').value); if(!name || !price) return toast('املأ البيانات'); CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price }); await saveConfig(); renderAdminContent(); toast('تمت الإضافة'); }
 async function updateItemName(id, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.name = val; await saveConfig(); toast('تم التعديل'); } }
 async function updateItemPrice(id, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.price = parseFloat(val); await saveConfig(); toast('تم التعديل'); } }
 async function deleteItem(id){ if(confirm('هل أنت متأكد من الحذف؟')){ CONFIG.menu = CONFIG.menu.filter(m=>m.id!==id); await saveConfig(); renderAdminContent(); toast('تم الحذف'); } }
 
-// ===== Assistant =====
 function renderAssistant(app){
   app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
     <div class="chat-box" id="chat-box" style="height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px">
-      <div class="msg assistant">مرحباً بك! أنا مساعدك الذكي. أخبرني بعدد الأشخاص والميزانية وسأقترح لك وجبة، أو اسألني عن مشكلة في الموقع.</div>
+      <div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">مرحباً بك! أنا مساعدك الذكي. أخبرني بعدد الأشخاص والميزانية وسأقترح لك وجبة، أو اسألني عن مشكلة في الموقع.</div>
     </div>
     <form class="chat-input" id="chat-form" style="display:flex;gap:8px">
       <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا..." style="flex:1;border-radius:20px;margin:0">
@@ -547,11 +515,8 @@ function askLocalAI(msg) {
   return "أهلاً بك! يمكنك سؤالي عن: اقتراح وجبات، حل مشاكل GPS، أو الاستفسار عن الطلبات.";
 }
 
-// ===== Notifications =====
-function enableNotifications(){ if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات'); Notification.requestPermission().then(p => { if(p === 'granted') { playNotificationSound(); toast('تم تفعيل التنبيهات'); } }); }
-function playNotificationSound(){ new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{}); if(Notification.permission === "granted") new Notification("طلب جديد!", { body: "وصل طلب جديد إلى مطعم السلطان." }); }
+function enableNotifications(){ if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات'); Notification.requestPermission().then(p => { if(p === 'granted') { new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{}); toast('تم تفعيل التنبيهات'); } }); }
 
-// Start
 window.onload = async () => { initFirebaseSync(); if(location.hash === '#admin'){ state.tab = 'admin'; } render(); };
 window.addEventListener('hashchange', () => { if(location.hash === '#admin'){ state.tab = 'admin'; render(); } });
 </script>
