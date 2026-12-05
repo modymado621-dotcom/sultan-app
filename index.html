@@ -75,6 +75,10 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .weight-btn { background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--text); transition: 0.2s; }
 .weight-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+/* 🟢 تنسيقات الصنف غير المتوفر */
+.menu-item.out-of-stock { opacity: 0.6; filter: grayscale(100%); position: relative; }
+.out-of-stock-badge { position: absolute; top: 10px; left: 10px; background: var(--danger); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; z-index: 2; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
 .receipt { background: var(--surface); padding: 20px; border-radius: var(--radius); border: 1px dashed var(--primary); margin-bottom: 16px; }
 .receipt-header { text-align: center; border-bottom: 2px dashed var(--border); padding-bottom: 16px; margin-bottom: 16px; }
 .receipt-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; }
@@ -134,25 +138,26 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 </script>
 
 <script>
+// 🟢 إضافة خاصية available: true لجميع الأصناف الافتراضية
 const DEFAULT_CONFIG = {
   whatsapp: '963981284178', adminPass: 'sultan2024',
   promos: [{ code: 'SULTAN10', discount: 10 }],
   logo: null,
   icons: { home: null, menu: null, cart: null, my_orders: null, assistant: null },
   menu: [
-    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' },
-    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png' }
+    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
+    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true }
   ]
 };
 
@@ -161,6 +166,8 @@ try {
     const saved = JSON.parse(localStorage.getItem('sultan_config'));
     CONFIG = { ...DEFAULT_CONFIG, ...saved };
     if(!CONFIG.icons) CONFIG.icons = { ...DEFAULT_CONFIG.icons };
+    // ضمان وجود خاصية available للأصناف القديمة
+    if(CONFIG.menu) CONFIG.menu.forEach(m => { if(m.available === undefined) m.available = true; });
 } catch(e) { CONFIG = { ...DEFAULT_CONFIG }; }
 let MY_ORDERS = JSON.parse(localStorage.getItem('sultan_my_orders')) || [];
 
@@ -191,6 +198,7 @@ async function initFirebaseSync(){
       let fetched = docSnap.data();
       CONFIG = { ...DEFAULT_CONFIG, ...fetched };
       if(!CONFIG.icons) CONFIG.icons = { ...DEFAULT_CONFIG.icons };
+      if(CONFIG.menu) CONFIG.menu.forEach(m => { if(m.available === undefined) m.available = true; });
       localStorage.setItem('sultan_config', JSON.stringify(CONFIG));
       if(state.tab === 'menu' || state.tab === 'admin' || state.tab === 'home') render();
     } else { setDoc(doc(db, "settings", "config"), DEFAULT_CONFIG); }
@@ -274,26 +282,51 @@ function renderMenu(app){
   renderMenuList();
 }
 function setCat(c){ state.category = c; render(); }
+
+// 🟢 عرض الأصناف مع مراعاة حالة "غير متوفر"
 function renderMenuList(){
   const list = document.getElementById('menu-list');
   const items = CONFIG.menu.filter(m=>m.category===state.category);
+  
   list.innerHTML = items.map(item=>{
     const isKilo = item.category==='kilo';
     const img = item.image || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png';
-    const weightBtns = isKilo ? `<div class="weights-grid">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>` 
-                              : `<button class="btn-primary btn-sm" style="margin-top:12px" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
-    return `<div class="card menu-item">
+    const isAvailable = item.available !== false; // إذا لم تكن موجودة، فهي متوفرة
+    
+    let itemClass = 'card menu-item';
+    let badgeHtml = '';
+    let actionHtml = '';
+
+    if (isAvailable) {
+        actionHtml = isKilo ? `<div class="weights-grid">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>` 
+                           : `<button class="btn-primary btn-sm" style="margin-top:12px" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
+    } else {
+        itemClass = 'card menu-item out-of-stock';
+        badgeHtml = '<span class="out-of-stock-badge">نفدت الكمية</span>';
+        actionHtml = `<div style="text-align:center; padding:10px; color:var(--danger); font-weight:800;"><i class="fa-solid fa-ban"></i> غير متوفر حالياً</div>`;
+    }
+
+    return `<div class="${itemClass}">
+              ${badgeHtml}
               <img src="${esc(img)}" class="menu-img" alt="${esc(item.name)}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3075/3075977.png'">
               <div class="menu-details">
                 <div class="menu-item-header">
                   <h3>${esc(item.name)}</h3><span class="menu-price">${fmt(item.price)}${isKilo?' / ك':''}</span>
                 </div>
-                ${weightBtns}
+                ${actionHtml}
               </div>
             </div>`;
   }).join('');
 }
-function addToCart(id, w){ const key = cartKey(id, w); if(state.cart[key]) state.cart[key].qty++; else state.cart[key] = { itemId:id, weight:w, qty:1 }; renderNav(); toast('تمت الإضافة للسلة'); }
+
+function addToCart(id, w){ 
+  const item = CONFIG.menu.find(m=>m.id===id);
+  if(item && item.available === false) return toast('هذا الصنف غير متوفر حالياً');
+  const key = cartKey(id, w); 
+  if(state.cart[key]) state.cart[key].qty++; 
+  else state.cart[key] = { itemId:id, weight:w, qty:1 }; 
+  renderNav(); toast('تمت الإضافة للسلة'); 
+}
 
 function renderCart(app){
   const items = cartEntries();
@@ -415,9 +448,13 @@ window.reorder = function(oldItems) {
   let added = 0;
   oldItems.forEach(oldIt => {
     const menuItem = CONFIG.menu.find(m => m.name === oldIt.name);
-    if(menuItem) { const key = cartKey(menuItem.id, oldIt.weight); state.cart[key] = { itemId: menuItem.id, weight: oldIt.weight, qty: oldIt.qty }; added++; }
+    if(menuItem && menuItem.available !== false) { 
+        const key = cartKey(menuItem.id, oldIt.weight); 
+        state.cart[key] = { itemId: menuItem.id, weight: oldIt.weight, qty: oldIt.qty }; 
+        added++; 
+    }
   });
-  if(added > 0) { toast('تمت إضافة الطلب للسلة!'); go('cart'); } else { toast('عذراً، الأصناف لم تعد متوفرة.'); }
+  if(added > 0) { toast('تمت إضافة الطلب للسلة!'); go('cart'); } else { toast('عذراً، بعض الأصناف لم تعد متوفرة.'); }
 }
 
 window.printInvoice = async function(orderId) {
@@ -614,16 +651,23 @@ function renderAdminContent(){
       </div>
       <div class="card">
         <h3 style="margin-top:0">تعديل / حذف الأصناف</h3>
-        ${CONFIG.menu.map(m => `
+        ${CONFIG.menu.map(m => {
+            const isAvail = m.available !== false;
+            return `
           <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;flex-wrap:wrap">
-            <img src="${esc(m.image || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png')}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;">
+            <img src="${esc(m.image || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png')}" style="width:40px;height:40px;object-fit:cover;border-radius:8px; ${isAvail?'':'filter:grayscale(100%)'}">
             <input type="text" value="${esc(m.name)}" onchange="updateItem('${m.id}', 'name', this.value)" style="flex:1;margin:0;min-width:120px">
             <input type="number" value="${m.price}" onchange="updateItem('${m.id}', 'price', this.value)" style="width:80px;margin:0">
-            <label for="file-${m.id}" class="btn-secondary btn-sm" style="margin:0; cursor:pointer; padding:8px"><i class="fa-solid fa-image"></i> تغيير</label>
+            
+            <button class="btn-secondary btn-sm" style="color:${isAvail ? 'var(--success)' : 'var(--danger)'}; border-color:${isAvail ? 'var(--success)' : 'var(--danger)'}" onclick="toggleItemAvailability('${m.id}')">
+                ${isAvail ? '<i class="fa-solid fa-eye"></i> متوفر' : '<i class="fa-solid fa-eye-slash"></i> غير متوفر'}
+            </button>
+
+            <label for="file-${m.id}" class="btn-secondary btn-sm" style="margin:0; cursor:pointer; padding:8px"><i class="fa-solid fa-image"></i></label>
             <input type="file" id="file-${m.id}" accept="image/*" style="display:none" onchange="changeItemImage('${m.id}', this)">
             <button class="btn-secondary btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="deleteItem('${m.id}')"><i class="fa-solid fa-trash"></i></button>
           </div>
-        `).join('')}
+        `}).join('')}
       </div>`;
   }
   else if (state.adminView === 'appearance') {
@@ -690,6 +734,17 @@ function renderAdminContent(){
         </div>
       </div>`;
   }
+}
+
+// 🟢 وظيفة تغيير حالة توفر الصنف
+window.toggleItemAvailability = async function(id) {
+    const it = CONFIG.menu.find(m => m.id === id);
+    if (it) {
+        it.available = it.available === false ? true : false;
+        await saveConfig();
+        renderAdminContent();
+        toast(it.available ? 'تم تفعيل الصنف (متوفر)' : 'تم إخفاء الصنف (غير متوفر)');
+    }
 }
 
 function checkPass(){ if(document.getElementById('pass').value === CONFIG.adminPass){ state.adminAuthed = true; render(); } else toast('كلمة مرور خاطئة'); }
@@ -781,7 +836,7 @@ window.changeItemImage = async function(id, input) {
 async function addNewItem(){ 
   const name = document.getElementById('new-name').value; const cat = document.getElementById('new-cat').value; const price = parseFloat(document.getElementById('new-price').value); const image = document.getElementById('new-img-base64').value || 'https://cdn-icons-png.flaticon.com/512/3075/3075977.png';
   if(!name || !price) return toast('املأ البيانات'); 
-  CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price, image }); 
+  CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price, image, available: true }); 
   await saveConfig(); renderAdminContent(); toast('تمت الإضافة'); 
   document.getElementById('new-name').value = ''; document.getElementById('new-price').value = ''; document.getElementById('new-img-file').value = ''; document.getElementById('new-img-preview').style.display = 'none'; document.getElementById('new-img-base64').value = '';
 }
