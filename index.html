@@ -85,14 +85,14 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-  // ⚠️ ضع هنا إعدادات Firebase الخاصة بك (سنقوم بتعديلها في الخطوة القادمة)
+  // إعدادات Firebase الخاصة بك
   const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyDjKdlb9TlBD58oH62xx2h2WLuby6HHHY4",
+    authDomain: "sultan-restaurant-5e458.firebaseapp.com",
+    projectId: "sultan-restaurant-5e458",
+    storageBucket: "sultan-restaurant-5e458.firebasestorage.app",
+    messagingSenderId: "1062226362154",
+    appId: "1:1062226362154:web:d62956d9a086afc78fa853"
   };
 
   // تهيئة Firebase
@@ -113,7 +113,7 @@ const WEIGHTS = [0.25, 0.5, 1, 1.5, 2];
 const WEIGHT_LABELS = ['ربع', 'نصف', 'كيلو', 'كيلو ونصف', 'كيلوين'];
 const CATEGORIES = [{id:'kilo',label:'الكيلو'},{id:'mansaf',label:'المناسف'},{id:'sandwich',label:'السندويش'}];
 
-// القائمة الافتراضية (سيتم تحديثها من Firebase لاحقاً)
+// القائمة الافتراضية
 let MENU = [
   { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300 },
   { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300 },
