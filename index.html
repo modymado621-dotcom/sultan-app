@@ -17,7 +17,6 @@
   --radius: 16px; --shadow: 0 4px 20px -2px rgba(0,0,0,0.05);
   --glass: rgba(255, 255, 255, 0.8);
 }
-/* 🟢 الوضع الليلي يعتمد الآن على كلاس في الـ body */
 body.dark-mode {
   --bg: #0f172a; --surface: #1e293b; --text: #f8fafc; --text-muted: #94a3b8;
   --border: #334155; --shadow: 0 4px 20px -2px rgba(0,0,0,0.4);
@@ -46,7 +45,7 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
 
-.hero { background: linear-gradient(135deg, #f59e0b, #d97706); padding: 40px 20px; border-radius: 24px; color: #fff; margin-bottom: 24px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.4); }
+.hero { background: linear-gradient(135deg, #f59e0b, #d97706); padding: 40px 20px; border-radius: 24px; color: #fff; margin-bottom: 16px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.4); }
 .hero::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%); transform: rotate(30deg); pointer-events: none; }
 .hero-logo-img { width: 70px; height: 70px; object-fit: contain; margin: 0 auto 12px; display: block; }
 .hero-logo-svg { width: 60px; height: 60px; margin: 0 auto 12px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
@@ -57,7 +56,49 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .gear-icon { position: absolute; top: 16px; left: 16px; font-size: 20px; cursor: pointer; opacity: 0.7; z-index: 10; color: #fff; }
 .theme-icon { position: absolute; top: 16px; right: 16px; font-size: 20px; cursor: pointer; opacity: 0.9; z-index: 10; color: #fff; }
 
-/* 🟢 بنر الصور المتحرك */
+/* 🟢 تنسيقات البنر النصي المتحرك */
+.marquee-container {
+    width: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    padding: 10px 0;
+    box-shadow: var(--shadow);
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.marquee-icon {
+    background: var(--primary);
+    color: #fff;
+    padding: 5px 10px;
+    z-index: 2;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+.marquee-content {
+    display: inline-block;
+    white-space: nowrap;
+    animation: marquee-rtl 15s linear infinite;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 15px;
+    padding-right: 100%;
+}
+@keyframes marquee-rtl {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(100%); }
+}
+/* تخصيص ألوان البنرات */
+.marquee-container.welcome { border-right: 4px solid var(--success); }
+.marquee-container.welcome .marquee-icon { background: var(--success); }
+.marquee-container.manager { border-right: 4px solid var(--warning); }
+.marquee-container.manager .marquee-icon { background: var(--warning); }
+.marquee-container.location { border-right: 4px solid #3b82f6; }
+.marquee-container.location .marquee-icon { background: #3b82f6; }
+
 .slider-container { width: 100%; height: 160px; border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; position: relative; box-shadow: var(--shadow); display: none; }
 .slider-container.active { display: block; }
 .slider-track { display: flex; transition: transform 0.5s ease-in-out; height: 100%; }
@@ -113,7 +154,10 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .track-step.active .dot i { opacity: 1; color: #fff; }
 .track-step.active { color: var(--primary); }
 
-/* 🟢 KDS الشاشة السوداء للمطبخ */
+.stars { font-size: 32px; color: #cbd5e1; cursor: pointer; display: inline-flex; gap: 5px; }
+.stars .fa-star { transition: color 0.2s; }
+.stars .fa-star.active { color: #fbbf24; }
+
 .kds-mode { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #fff; z-index: 9999; padding: 20px; overflow-y: auto; display: none; flex-direction: column; }
 .kds-mode.active { display: flex; }
 .kds-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 15px; margin-bottom: 20px; }
@@ -127,11 +171,6 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .kds-items { font-size: 22px; line-height: 1.6; margin-bottom: 20px; font-weight: 700; }
 .kds-btn { background: #22c55e; color: #fff; border: none; padding: 15px; font-size: 20px; font-weight: bold; border-radius: 8px; width: 100%; cursor: pointer; }
 
-/* 🟢 النجوم للتقييم */
-.stars { font-size: 32px; color: #cbd5e1; cursor: pointer; display: inline-flex; gap: 5px; }
-.stars .fa-star { transition: color 0.2s; }
-.stars .fa-star.active { color: #fbbf24; }
-
 @media print {
   body * { visibility: hidden; }
   #print-area, #print-area * { visibility: visible; }
@@ -144,7 +183,6 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 <nav id="bottomnav" class="bottom-nav"></nav>
 <div id="toast" style="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 24px;border-radius:30px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:1000;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1)"></div>
 
-<!-- 🟢 حاوية شاشة المطبخ KDS -->
 <div id="kds-overlay" class="kds-mode">
     <div class="kds-header">
         <div class="kds-title"><i class="fa-solid fa-kitchen-set"></i> شاشة المطبخ</div>
@@ -181,9 +219,13 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 const DEFAULT_CONFIG = {
   whatsapp: '963981284178', adminPass: 'sultan2024',
   openTime: '11:00', closeTime: '23:00',
+  welcomeText: 'اهلا وسهلا بكم في مطعم واستراحة السلطان',
+  managerText: 'بادارة صالح صطيفي ابو حيدر',
+  locationText: 'ادلب-بنش-شرقي السيتي مول ب 100 متر',
+  mapUrl: 'https://maps.google.com/?q=Idlib+Benish',
   promos: [{ code: 'SULTAN10', discount: 10 }],
   logo: null,
-  sliderImages: [null, null, null], // 3 صور للبنر
+  sliderImages: [null, null, null],
   icons: { home: null, menu: null, cart: null, my_orders: null, assistant: null },
   menu: [
     { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://cdn-icons-png.flaticon.com/512/3075/3075977.png', available: true },
@@ -211,11 +253,8 @@ try {
     if(CONFIG.menu) CONFIG.menu.forEach(m => { if(m.available === undefined) m.available = true; });
 } catch(e) { CONFIG = { ...DEFAULT_CONFIG }; }
 
-// 🟢 إعداد الوضع الليلي
 const savedTheme = localStorage.getItem('sultan_theme');
-if (savedTheme === 'dark') {
-    document.body.classList.add('dark-mode');
-}
+if (savedTheme === 'dark') document.body.classList.add('dark-mode');
 
 let MY_ORDERS = JSON.parse(localStorage.getItem('sultan_my_orders')) || [];
 
@@ -251,12 +290,11 @@ function isStoreOpen() {
   else return currentMinutes >= openMinutes || currentMinutes < closeMinutes;
 }
 
-// 🟢 دالة تبديل الوضع الليلي
 window.toggleTheme = function() {
     document.body.classList.toggle('dark-mode');
     const isDark = document.body.classList.contains('dark-mode');
     localStorage.setItem('sultan_theme', isDark ? 'dark' : 'light');
-    render(); // إعادة رسم الصفحة لتحديث الأيقونة
+    render();
 }
 
 async function initFirebaseSync(){
@@ -279,10 +317,7 @@ async function initFirebaseSync(){
     const wasEmpty = state.adminOrders.length === 0;
     state.adminOrders = orders;
     
-    // تحديث شاشة المطبخ إذا كانت مفتوحة
-    if(document.getElementById('kds-overlay').classList.contains('active')) {
-        renderKDSContent();
-    }
+    if(document.getElementById('kds-overlay').classList.contains('active')) renderKDSContent();
 
     if(state.tab === 'admin' && state.adminAuthed && (state.adminView === 'orders' || state.adminView === 'kds')){
       if(state.adminView === 'orders') renderAdminContent();
@@ -296,9 +331,7 @@ async function initFirebaseSync(){
 }
 
 function getIconHtml(key, defaultClass) {
-  if(CONFIG.icons && CONFIG.icons[key]) {
-    return `<img src="${CONFIG.icons[key]}" class="nav-icon-img" alt="icon">`;
-  }
+  if(CONFIG.icons && CONFIG.icons[key]) return `<img src="${CONFIG.icons[key]}" class="nav-icon-img" alt="icon">`;
   return `<i class="fa-solid ${defaultClass}"></i>`;
 }
 
@@ -334,7 +367,6 @@ function render(){
   window.scrollTo({ top:0, behavior:'instant' });
 }
 
-// 🟢 دالة البنر المتحرك
 window.changeSlide = function(index) {
     const track = document.getElementById('slider-track');
     const dots = document.querySelectorAll('.slider-dot');
@@ -363,7 +395,6 @@ function renderHome(app){
   const isDark = document.body.classList.contains('dark-mode');
   const themeIcon = isDark ? 'fa-sun' : 'fa-moon';
   
-  // تجهيز البنر إذا توجد صور
   const validImages = (CONFIG.sliderImages || []).filter(img => img);
   let sliderHtml = '';
   if(validImages.length > 0) {
@@ -371,6 +402,22 @@ function renderHome(app){
       const dots = validImages.map((_, i) => `<div class="slider-dot ${i===0?'active':''}" onclick="changeSlide(${i})"></div>`).join('');
       sliderHtml = `<div class="slider-container active"><div class="slider-track" id="slider-track">${slides}</div><div class="slider-dots">${dots}</div></div>`;
   }
+
+  // 🟢 البنرات النصية المتحركة
+  const marqueesHtml = `
+    <div class="marquee-container welcome">
+        <div class="marquee-icon"><i class="fa-solid fa-bullhorn"></i></div>
+        <div class="marquee-content">${esc(CONFIG.welcomeText || 'اهلا وسهلا بكم')}</div>
+    </div>
+    <div class="marquee-container manager">
+        <div class="marquee-icon"><i class="fa-solid fa-user-tie"></i></div>
+        <div class="marquee-content">${esc(CONFIG.managerText || '')}</div>
+    </div>
+    <div class="marquee-container location">
+        <div class="marquee-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <div class="marquee-content">${esc(CONFIG.locationText || '')}</div>
+    </div>
+  `;
 
   app.innerHTML = `
     <section class="hero">
@@ -380,6 +427,13 @@ function renderHome(app){
       <h1>مطعم السلطان</h1><p>أشهى المشاوي والمناسف في إدلب</p>
     </section>
     
+    ${marqueesHtml}
+    
+    <!-- 🟢 زر الخريطة -->
+    <a href="${esc(CONFIG.mapUrl || '#')}" target="_blank" class="btn-primary" style="margin-bottom: 16px; background: #4285F4; text-decoration: none;">
+        <i class="fa-solid fa-map-location-dot"></i> موقع المطعم على خريطة جوجل
+    </a>
+
     ${sliderHtml}
 
     <div class="home-grid">
@@ -507,7 +561,6 @@ async function submitOrder(e, method){
   } catch(err){ toast('حدث خطأ'); } finally { btn.disabled = false; btn.innerHTML = oldText; }
 }
 
-// 🟢 إضافة التقييمات في صفحة طلباتي
 function renderMyOrders(app){
   const list = document.getElementById('my-orders-list');
   if(!list) { app.innerHTML = `<h2 class="page-title">طلباتي</h2><div id="my-orders-list"></div>`; }
@@ -521,7 +574,6 @@ function renderMyOrders(app){
       const date = new Date(o.createdAt).toLocaleString('ar-EG');
       let step = 1; if(o.status === 'preparing') step = 2; if(o.status === 'on_the_way') step = 3; if(o.status === 'done') step = 4;
       
-      // إذا كان الطلب مكتملاً، نعرض له التقييم
       let ratingHtml = '';
       if (o.status === 'done') {
           if (o.rating && o.rating > 0) {
@@ -535,7 +587,7 @@ function renderMyOrders(app){
               let stars = '';
               for(let i=1; i<=5; i++) stars += `<i class="fa-solid fa-star" onclick="submitRating('${o.id}', ${i})"></i>`;
               ratingHtml = `<div style="margin-top:12px; text-align:center; border-top:1px dashed var(--border); padding-top:12px;">
-                  <div style="font-size:14px; font-weight:700; margin-bottom:8px;">كيف كانت تجربتك؟ اضغط للتقييم:</div>
+                  <div style="font-size:14px; font-weight:700; margin-bottom:8px;">كيف كانت تجربتك؟</div>
                   <div class="stars" style="justify-content:center;">${stars}</div>
               </div>`;
           }
@@ -562,13 +614,8 @@ function renderMyOrders(app){
     }).join('');
 }
 
-// 🟢 وظيفة حفظ التقييم
 window.submitRating = async function(orderId, rating) {
-    try {
-        await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", orderId), { rating: rating });
-        toast('شكراً لتقييمك! ⭐');
-        renderMyOrders(document.getElementById('app'));
-    } catch(e) { toast('حدث خطأ'); }
+    try { await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", orderId), { rating: rating }); toast('شكراً لتقييمك! ⭐'); renderMyOrders(document.getElementById('app')); } catch(e) { toast('خطأ'); }
 }
 
 window.reorder = function(oldItems) {
@@ -608,51 +655,26 @@ window.printInvoice = async function(orderId) {
   } catch(err) {}
 };
 
-// 🟢 شاشة المطبخ KDS
-window.openKDS = function() {
-    document.getElementById('kds-overlay').classList.add('active');
-    renderKDSContent();
-}
-
-window.closeKDS = function() {
-    document.getElementById('kds-overlay').classList.remove('active');
-}
-
+window.openKDS = function() { document.getElementById('kds-overlay').classList.add('active'); renderKDSContent(); }
+window.closeKDS = function() { document.getElementById('kds-overlay').classList.remove('active'); }
 function renderKDSContent() {
     const container = document.getElementById('kds-content');
-    const activeOrders = state.adminOrders.filter(o => o.status === 'new' || o.status === 'preparing').sort((a,b)=>a.createdAt - b.createdAt); // الأقدم أولاً للمطبخ
-    
-    if(activeOrders.length === 0) {
-        container.innerHTML = '<div style="color:#94a3b8; font-size:24px; text-align:center; grid-column: 1/-1; margin-top:50px;">لا توجد طلبات قيد الانتظار حالياً ✅</div>';
-        return;
-    }
-
+    const activeOrders = state.adminOrders.filter(o => o.status === 'new' || o.status === 'preparing').sort((a,b)=>a.createdAt - b.createdAt);
+    if(activeOrders.length === 0) { container.innerHTML = '<div style="color:#94a3b8; font-size:24px; text-align:center; grid-column: 1/-1; margin-top:50px;">لا توجد طلبات قيد الانتظار حالياً ✅</div>'; return; }
     container.innerHTML = activeOrders.map(o => {
         const isNew = o.status === 'new';
         const cardClass = isNew ? 'new-order' : 'preparing';
         const btnText = isNew ? 'بدء التحضير' : 'تم التحضير / جاهز للتوصيل';
         const btnAction = isNew ? 'preparing' : 'on_the_way';
         const time = new Date(o.createdAt).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
-
         return `<div class="kds-card ${cardClass}">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3>#${o.id.slice(-4).toUpperCase()}</h3>
-                <span style="color:#94a3b8; font-size:16px;">${time}</span>
-            </div>
-            <div class="kds-items">
-                ${o.items.map(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; return `◾ ${it.qty} × ${it.name}${w}`; }).join('<br>')}
-            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;"><h3>#${o.id.slice(-4).toUpperCase()}</h3><span style="color:#94a3b8; font-size:16px;">${time}</span></div>
+            <div class="kds-items">${o.items.map(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; return `◾ ${it.qty} × ${it.name}${w}`; }).join('<br>')}</div>
             <button class="kds-btn" onclick="kdsUpdateStatus('${o.id}', '${btnAction}')">${btnText}</button>
         </div>`;
     }).join('');
 }
-
-window.kdsUpdateStatus = async function(id, status) {
-    try {
-        await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status });
-        // سيتم تحديث الواجهة تلقائياً بفضل onSnapshot
-    } catch(e) { console.error(e); }
-}
+window.kdsUpdateStatus = async function(id, status) { try { await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status }); } catch(e) { console.error(e); } }
 
 function renderAdmin(app){
   if(!state.adminAuthed){ 
@@ -663,7 +685,6 @@ function renderAdmin(app){
   const isNotifEnabled = state.notificationsEnabled && Notification.permission === 'granted';
   const btnClass = isNotifEnabled ? 'btn-green' : 'btn-secondary';
   const btnIcon = isNotifEnabled ? 'fa-bell' : 'fa-bell-slash';
-  const btnText = isNotifEnabled ? 'الإشعارات مفعلة' : 'كتم الإشعارات';
 
   app.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
@@ -791,7 +812,6 @@ function renderAdminContent(){
   else if (state.adminView === 'appearance') {
     const logoPreview = CONFIG.logo ? `<img src="${CONFIG.logo}" style="max-width:120px; margin-bottom:10px; border-radius:8px;">` : `<div style="width:80px;height:80px;background:var(--bg);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="fa-solid fa-image" style="font-size:30px;color:var(--text-muted)"></i></div>`;
     
-    // 🟢 واجهة رفع البنر
     let sliderUploadHtml = '';
     for(let i=0; i<3; i++) {
         const img = CONFIG.sliderImages && CONFIG.sliderImages[i];
@@ -821,36 +841,58 @@ function renderAdminContent(){
   else if (state.adminView === 'settings') {
     c.innerHTML = `
       <div class="card">
-        <h3>إعدادات المتجر وأوقات العمل</h3>
+        <h3 style="margin-top:0">إعدادات المتجر</h3>
         <label>رقم الواتساب <input type="text" id="set-wa" value="${CONFIG.whatsapp}"></label>
         <label>كلمة مرور الإدارة <input type="text" id="set-pass" value="${CONFIG.adminPass}"></label>
+        
         <div style="display:flex;gap:10px; margin-top:10px;">
             <label style="flex:1;">وقت الفتح <input type="time" id="set-open" value="${CONFIG.openTime || '11:00'}"></label>
             <label style="flex:1;">وقت الإغلاق <input type="time" id="set-close" value="${CONFIG.closeTime || '23:00'}"></label>
         </div>
         <button class="btn-primary" style="margin-top:16px;" onclick="saveSettings()">حفظ الإعدادات</button>
+      </div>
+      
+      <!-- 🟢 إعدادات النصوص المتحركة والخريطة -->
+      <div class="card">
+        <h3 style="margin-top:0">النصوص المتحركة والخريطة</h3>
+        <label>نص الترحيب <input type="text" id="set-welcome" value="${CONFIG.welcomeText || ''}"></label>
+        <label>نص الإدارة <input type="text" id="set-manager" value="${CONFIG.managerText || ''}"></label>
+        <label>نص الموقع <input type="text" id="set-loc-text" value="${CONFIG.locationText || ''}"></label>
+        <label>رابط خريطة جوجل (موقع المطعم) <input type="url" id="set-map-url" value="${CONFIG.mapUrl || ''}"></label>
+        <button class="btn-primary" style="margin-top:16px;" onclick="saveSettings()">حفظ النصوص والخريطة</button>
+      </div>
+      
+      <div class="card">
+        <h3>أكواد الخصم</h3>
+        <div id="promo-list">
+          ${(CONFIG.promos||[]).map((p, i) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span><b>${p.code}</b> - خصم ${p.discount}%</span>
+              <button class="btn-secondary btn-sm" style="color:var(--danger);" onclick="deletePromo(${i})">حذف</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <input type="text" id="new-promo-code" placeholder="الكود" style="margin:0;flex:1;text-transform:uppercase">
+          <input type="number" id="new-promo-disc" placeholder="الخصم %" style="margin:0;width:80px">
+          <button class="btn-primary btn-sm" onclick="addPromo()">إضافة</button>
+        </div>
       </div>`;
   }
 }
 
-// 🟢 وظائف رفع صور البنر
 window.uploadSliderImg = async function(index, input) {
     if (input.files && input.files[0]) {
         toast('جاري معالجة الصورة...');
         try {
-            const base64 = await compressImage(input.files[0], 600); // جودة أعلى للبنر
+            const base64 = await compressImage(input.files[0], 600);
             if(!CONFIG.sliderImages) CONFIG.sliderImages = [null, null, null];
             CONFIG.sliderImages[index] = base64;
-            await saveConfig();
-            toast('تم حفظ الصورة!');
-            renderAdminContent();
+            await saveConfig(); toast('تم الحفظ!'); renderAdminContent();
         } catch(e) { toast('خطأ'); }
     }
 }
-window.removeSliderImg = async function(index) {
-    CONFIG.sliderImages[index] = null;
-    await saveConfig(); renderAdminContent(); toast('تمت الإزالة');
-}
+window.removeSliderImg = async function(index) { CONFIG.sliderImages[index] = null; await saveConfig(); renderAdminContent(); toast('تمت الإزالة'); }
 
 window.toggleItemAvailability = async function(id) {
     const it = CONFIG.menu.find(m => m.id === id);
@@ -872,7 +914,20 @@ window.exportOrdersToCSV = function() {
 
 function checkPass(){ if(document.getElementById('pass').value === CONFIG.adminPass){ state.adminAuthed = true; render(); } else toast('كلمة مرور خاطئة'); }
 async function updateStatus(id, status){ await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status }); toast('تم التحديث'); }
-async function saveSettings(){ CONFIG.whatsapp = document.getElementById('set-wa').value; CONFIG.adminPass = document.getElementById('set-pass').value; CONFIG.openTime = document.getElementById('set-open').value; CONFIG.closeTime = document.getElementById('set-close').value; await saveConfig(); toast('تم الحفظ'); }
+async function saveSettings(){ 
+    CONFIG.whatsapp = document.getElementById('set-wa').value; 
+    CONFIG.adminPass = document.getElementById('set-pass').value; 
+    CONFIG.openTime = document.getElementById('set-open').value;
+    CONFIG.closeTime = document.getElementById('set-close').value;
+    // 🟢 حفظ النصوص والخريطة
+    CONFIG.welcomeText = document.getElementById('set-welcome').value;
+    CONFIG.managerText = document.getElementById('set-manager').value;
+    CONFIG.locationText = document.getElementById('set-loc-text').value;
+    CONFIG.mapUrl = document.getElementById('set-map-url').value;
+    
+    await saveConfig(); 
+    toast('تم الحفظ'); 
+}
 async function saveConfig(){ await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); }
 
 function compressImage(file, maxSize = 400) {
