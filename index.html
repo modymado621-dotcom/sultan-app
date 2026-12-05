@@ -55,6 +55,7 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 
 .gear-icon { position: absolute; top: 16px; left: 16px; font-size: 20px; cursor: pointer; opacity: 0.7; z-index: 10; color: #fff; }
 .theme-icon { position: absolute; top: 16px; right: 16px; font-size: 20px; cursor: pointer; opacity: 0.9; z-index: 10; color: #fff; }
+.currency-icon { position: absolute; top: 16px; right: 50px; font-size: 13px; font-weight: 800; cursor: pointer; z-index: 10; color: #fff; background: rgba(0,0,0,0.2); padding: 2px 8px; border-radius: 12px; }
 
 /* 🟢 تنسيقات البنر النصي المتحرك */
 .marquee-container {
@@ -91,7 +92,6 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
     0% { transform: translateX(0); }
     100% { transform: translateX(100%); }
 }
-/* تخصيص ألوان البنرات */
 .marquee-container.welcome { border-right: 4px solid var(--success); }
 .marquee-container.welcome .marquee-icon { background: var(--success); }
 .marquee-container.manager { border-right: 4px solid var(--warning); }
@@ -223,6 +223,7 @@ const DEFAULT_CONFIG = {
   managerText: 'بادارة صالح صطيفي ابو حيدر',
   locationText: 'ادلب-بنش-شرقي السيتي مول ب 100 متر',
   mapUrl: 'https://maps.google.com/?q=Idlib+Benish',
+  exchangeRates: { USD: 15000, TRY: 500 }, // 🟢 أسعار الصرف الافتراضية (1 دولار = 15000 ل.س)
   promos: [{ code: 'SULTAN10', discount: 10 }],
   logo: null,
   sliderImages: [null, null, null],
@@ -250,6 +251,7 @@ try {
     CONFIG = { ...DEFAULT_CONFIG, ...saved };
     if(!CONFIG.icons) CONFIG.icons = { ...DEFAULT_CONFIG.icons };
     if(!CONFIG.sliderImages) CONFIG.sliderImages = [null, null, null];
+    if(!CONFIG.exchangeRates) CONFIG.exchangeRates = { USD: 15000, TRY: 500 };
     if(CONFIG.menu) CONFIG.menu.forEach(m => { if(m.available === undefined) m.available = true; });
 } catch(e) { CONFIG = { ...DEFAULT_CONFIG }; }
 
@@ -264,14 +266,27 @@ const CATEGORIES = [{id:'kilo',label:'الكيلو'},{id:'mansaf',label:'الم�
 
 const state = {
   tab: 'home', cart: {}, category: 'kilo', appliedPromo: null,
-  searchQuery: '',
+  searchQuery: '', activeCurrency: localStorage.getItem('sultan_currency') || 'SYP',
   location: null, watchId: null, adminAuthed: false,
   adminView: 'orders', adminOrders: [], chartInstance: null,
   notificationsEnabled: localStorage.getItem('notifsEnabled') === 'true'
 };
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmt(n){ return Number(n).toLocaleString('en-US') + ' ل.س'; }
+
+// 🟢 تحديث دالة الطباعة (تنسيق العملات)
+function fmt(n){ 
+    const val = Number(n) || 0;
+    if (state.activeCurrency === 'USD') {
+        const rate = CONFIG.exchangeRates?.USD || 15000;
+        return (val / rate).toFixed(2) + ' $';
+    } else if (state.activeCurrency === 'TRY') {
+        const rate = CONFIG.exchangeRates?.TRY || 500;
+        return (val / rate).toFixed(2) + ' TL';
+    }
+    return val.toLocaleString('en-US') + ' ل.س';
+}
+
 function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.style.opacity=1; setTimeout(()=>el.style.opacity=0, 2500); }
 function cartKey(id,w){ return w!=null ? id+'|'+w : id; }
 function cartEntries(){ return Object.entries(state.cart).map(([key,e])=>{ const item = CONFIG.menu.find(m=>m.id===e.itemId); if(!item) return null; const unit = item.price * (e.weight||1); return { key, item, weight:e.weight, qty:e.qty, unitPrice:unit, lineTotal:unit*e.qty }; }).filter(Boolean); }
@@ -297,6 +312,16 @@ window.toggleTheme = function() {
     render();
 }
 
+// 🟢 دالة تبديل العملة
+window.toggleCurrency = function() {
+    const currencies = ['SYP', 'USD', 'TRY'];
+    let idx = currencies.indexOf(state.activeCurrency);
+    state.activeCurrency = currencies[(idx + 1) % currencies.length];
+    localStorage.setItem('sultan_currency', state.activeCurrency);
+    toast('تم تغيير العملة');
+    render();
+}
+
 async function initFirebaseSync(){
   if(!window.fireDB) return;
   const { db, doc, onSnapshot, setDoc, collection } = window.fireDB;
@@ -306,6 +331,7 @@ async function initFirebaseSync(){
       CONFIG = { ...DEFAULT_CONFIG, ...fetched };
       if(!CONFIG.icons) CONFIG.icons = { ...DEFAULT_CONFIG.icons };
       if(!CONFIG.sliderImages) CONFIG.sliderImages = [null, null, null];
+      if(!CONFIG.exchangeRates) CONFIG.exchangeRates = { USD: 15000, TRY: 500 };
       if(CONFIG.menu) CONFIG.menu.forEach(m => { if(m.available === undefined) m.available = true; });
       localStorage.setItem('sultan_config', JSON.stringify(CONFIG));
       if(state.tab === 'menu' || state.tab === 'admin' || state.tab === 'home' || state.tab === 'cart') render();
@@ -403,7 +429,6 @@ function renderHome(app){
       sliderHtml = `<div class="slider-container active"><div class="slider-track" id="slider-track">${slides}</div><div class="slider-dots">${dots}</div></div>`;
   }
 
-  // 🟢 البنرات النصية المتحركة
   const marqueesHtml = `
     <div class="marquee-container welcome">
         <div class="marquee-icon"><i class="fa-solid fa-bullhorn"></i></div>
@@ -422,6 +447,7 @@ function renderHome(app){
   app.innerHTML = `
     <section class="hero">
       <span class="gear-icon" onclick="go('admin')"><i class="fa-solid fa-gear"></i></span>
+      <span class="currency-icon" onclick="toggleCurrency()">${state.activeCurrency}</span>
       <span class="theme-icon" onclick="toggleTheme()"><i class="fa-solid ${themeIcon}"></i></span>
       ${logoHtml}
       <h1>مطعم السلطان</h1><p>أشهى المشاوي والمناسف في إدلب</p>
@@ -429,7 +455,6 @@ function renderHome(app){
     
     ${marqueesHtml}
     
-    <!-- 🟢 زر الخريطة -->
     <a href="${esc(CONFIG.mapUrl || '#')}" target="_blank" class="btn-primary" style="margin-bottom: 16px; background: #4285F4; text-decoration: none;">
         <i class="fa-solid fa-map-location-dot"></i> موقع المطعم على خريطة جوجل
     </a>
@@ -538,12 +563,13 @@ async function submitOrder(e, method){
   if(cartEntries().length === 0) return toast('السلة فارغة');
   const oldText = btn.innerHTML; btn.disabled = true; btn.innerHTML = 'جاري الإرسال...';
   
+  // 🟢 نحفظ الطلب دائماً بالليرة السورية في قاعدة البيانات لضمان الدقة الحسابية
   const payload = {
     customer_name: fd.get('name'), phone: fd.get('phone'), address: fd.get('address'),
     location_url: state.location ? `https://maps.google.com/?q=${state.location.lat},${state.location.lng}` : fd.get('location_url'),
     items: cartEntries().map(it=>({ name:it.item.name, qty:it.qty, weight:it.weight, total:it.lineTotal })),
     total: cartTotal(), promo: state.appliedPromo ? state.appliedPromo.code : null, status: 'new', createdAt: Date.now(),
-    rating: 0, review: ''
+    rating: 0, review: '', currency: state.activeCurrency // لحفظ العملة التي اختارها الزبون
   };
 
   try {
@@ -552,7 +578,7 @@ async function submitOrder(e, method){
     if(method === 'whatsapp') {
       let text = `🍖 *طلب جديد*\n👤 ${payload.customer_name}\n📞 ${payload.phone}\n\n📝 *الطلبات:*\n`;
       payload.items.forEach(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; text += `▪️ ${it.name}${w} × ${it.qty}\n`; });
-      text += `\n💰 *الإجمالي: ${fmt(payload.total)}*\n📍 ${payload.address}`;
+      text += `\n💰 *الإجمالي: ${fmt(payload.total)}*\n📍 ${payload.address}`; // يتم إرسال العملة المختارة
       window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
     }
     toast('تم استلام طلبك!');
@@ -782,7 +808,7 @@ function renderAdminContent(){
         <h3>إضافة صنف / عرض جديد</h3>
         <label>اسم الصنف <input type="text" id="new-name"></label>
         <label>القسم <select id="new-cat"><option value="kilo">الكيلو</option><option value="mansaf">المناسف</option><option value="sandwich">السندويش</option><option value="combo">العروض</option></select></label>
-        <label>السعر <input type="number" id="new-price"></label>
+        <label>السعر (بالليرة السورية) <input type="number" id="new-price"></label>
         <div style="margin-bottom:16px; text-align:center;">
             <label for="new-img-file" class="btn-secondary" style="cursor:pointer; display:inline-flex; padding:12px 24px; margin:0; color:var(--primary);"><i class="fa-solid fa-camera"></i> اختيار صورة</label>
             <input type="file" id="new-img-file" accept="image/*" style="display:none" onchange="previewAddImage(this)">
@@ -852,7 +878,13 @@ function renderAdminContent(){
         <button class="btn-primary" style="margin-top:16px;" onclick="saveSettings()">حفظ الإعدادات</button>
       </div>
       
-      <!-- 🟢 إعدادات النصوص المتحركة والخريطة -->
+      <div class="card">
+        <h3 style="margin-top:0">إعدادات العملات</h3>
+        <label>سعر صرف الدولار (بالليرة السورية) <input type="number" id="set-usd" value="${CONFIG.exchangeRates?.USD || 15000}"></label>
+        <label>سعر صرف الليرة التركية (بالليرة السورية) <input type="number" id="set-try" value="${CONFIG.exchangeRates?.TRY || 500}"></label>
+        <button class="btn-primary" style="margin-top:16px;" onclick="saveSettings()">حفظ أسعار الصرف</button>
+      </div>
+
       <div class="card">
         <h3 style="margin-top:0">النصوص المتحركة والخريطة</h3>
         <label>نص الترحيب <input type="text" id="set-welcome" value="${CONFIG.welcomeText || ''}"></label>
@@ -919,11 +951,15 @@ async function saveSettings(){
     CONFIG.adminPass = document.getElementById('set-pass').value; 
     CONFIG.openTime = document.getElementById('set-open').value;
     CONFIG.closeTime = document.getElementById('set-close').value;
-    // 🟢 حفظ النصوص والخريطة
     CONFIG.welcomeText = document.getElementById('set-welcome').value;
     CONFIG.managerText = document.getElementById('set-manager').value;
     CONFIG.locationText = document.getElementById('set-loc-text').value;
     CONFIG.mapUrl = document.getElementById('set-map-url').value;
+    // 🟢 حفظ أسعار الصرف
+    CONFIG.exchangeRates = {
+        USD: parseFloat(document.getElementById('set-usd').value) || 15000,
+        TRY: parseFloat(document.getElementById('set-try').value) || 500
+    };
     
     await saveConfig(); 
     toast('تم الحفظ'); 
