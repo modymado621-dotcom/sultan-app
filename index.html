@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d97706">
 <title>مطعم السلطان</title>
-<!-- خط Tajawal وأيقونات FontAwesome -->
+<!-- خط Tajawal وأيقونات FontAwesome ومكتبة Chart.js للرسوم البيانية -->
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 :root {
@@ -68,18 +69,19 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .admin-tab { background: var(--surface); border: 1px solid var(--border); padding: 10px 20px; border-radius: 20px; font-family: inherit; font-weight: 700; cursor: pointer; color: var(--text-muted); white-space: nowrap; transition: 0.2s; }
 .admin-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3); }
-.menu-item { display: flex; flex-direction: column; gap: 12px; }
-.menu-item-header { display: flex; justify-content: space-between; align-items: center; }
+.menu-item { display: flex; gap: 12px; align-items: stretch; }
+.menu-img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; background: var(--bg); }
+.menu-details { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.menu-item-header { display: flex; justify-content: space-between; align-items: flex-start; }
 .menu-item h3 { margin: 0; font-size: 18px; font-weight: 800; }
 .menu-price { color: var(--primary); font-weight: 800; font-size: 16px; background: rgba(230, 126, 34, 0.1); padding: 4px 10px; border-radius: 8px; }
-.weights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.weight-btn { background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text); transition: 0.2s; }
+.weights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.weight-btn { background: var(--bg); border: 1px solid var(--border); padding: 8px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--text); transition: 0.2s; }
 .weight-btn:active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
 /* Receipt (Cart) */
 .receipt { background: var(--surface); padding: 20px; border-radius: var(--radius); border: 1px dashed var(--primary); margin-bottom: 16px; }
 .receipt-header { text-align: center; border-bottom: 2px dashed var(--border); padding-bottom: 16px; margin-bottom: 16px; }
-.receipt-header h3 { margin: 0 0 4px; font-size: 20px; color: var(--primary); }
 .receipt-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; }
 .receipt-total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; border-top: 2px dashed var(--border); padding-top: 16px; margin-top: 16px; color: var(--primary); }
 
@@ -98,12 +100,11 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .track-step.active .dot i { opacity: 1; color: #fff; }
 .track-step.active { color: var(--primary); }
 
-/* ===== PRINT STYLES ===== */
+/* Print */
 @media print {
   body * { visibility: hidden; }
   #print-area, #print-area * { visibility: visible; }
   #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; background: #fff; color: #000; }
-  .no-print { display: none !important; }
 }
 </style>
 </head>
@@ -116,6 +117,8 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  // استيراد مكتبة FCM للإشعارات
+  import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDjKdlb9TlBD58oH62xx2h2WLuby6HHHY4",
@@ -128,26 +131,30 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc };
+  const messaging = getMessaging(app);
+  
+  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, messaging, getToken, onMessage };
 </script>
 
 <script>
+// إضافة صور افتراضية للأصناف (يمكنك تعديلها من لوحة الإدارة)
 const DEFAULT_CONFIG = {
   whatsapp: '963981284178', adminPass: 'sultan2024',
+  promos: [{ code: 'SULTAN10', discount: 10 }], // كوبونات الخصم
   menu: [
-    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300 },
-    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300 },
-    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350 },
-    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350 },
-    { id:'k_jenah', name:'جناح', category:'kilo', price:1000 },
-    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500 },
-    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000 },
-    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550 },
-    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550 },
-    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270 },
-    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270 },
-    { id:'s_soda', name:'سودا', category:'sandwich', price:270 },
-    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220 }
+    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1544025162-831e6f4627a1?w=200&q=80' },
+    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=200&q=80' },
+    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1598514982205-f36b96d1e8d4?w=200&q=80' },
+    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200&q=80' },
+    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=200&q=80' },
+    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'https://images.unsplash.com/photo-1547592180-85f173990554?w=200&q=80' },
+    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?w=200&q=80' },
+    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=200&q=80' },
+    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=200&q=80' },
+    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=200&q=80' },
+    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1598514982205-f36b96d1e8d4?w=200&q=80' },
+    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=200&q=80' },
+    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=200&q=80' }
   ]
 };
 
@@ -159,9 +166,9 @@ let CONFIG = JSON.parse(localStorage.getItem('sultan_config')) || DEFAULT_CONFIG
 let MY_ORDERS = JSON.parse(localStorage.getItem('sultan_my_orders')) || [];
 
 const state = {
-  tab: 'home', cart: {}, category: 'kilo',
+  tab: 'home', cart: {}, category: 'kilo', appliedPromo: null,
   location: null, watchId: null, adminAuthed: false,
-  adminView: 'orders', adminOrders: []
+  adminView: 'orders', adminOrders: [], chartInstance: null
 };
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -169,7 +176,15 @@ function fmt(n){ return Number(n).toLocaleString('en-US') + ' ل.س'; }
 function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.style.opacity=1; setTimeout(()=>el.style.opacity=0, 2500); }
 function cartKey(id,w){ return w!=null ? id+'|'+w : id; }
 function cartEntries(){ return Object.entries(state.cart).map(([key,e])=>{ const item = CONFIG.menu.find(m=>m.id===e.itemId); if(!item) return null; const unit = item.price * (e.weight||1); return { key, item, weight:e.weight, qty:e.qty, unitPrice:unit, lineTotal:unit*e.qty }; }).filter(Boolean); }
-function cartTotal(){ return cartEntries().reduce((s,e)=>s+e.lineTotal,0); }
+
+// حساب الإجمالي مع الخصم
+function cartTotal(){ 
+  let total = cartEntries().reduce((s,e)=>s+e.lineTotal,0); 
+  if(state.appliedPromo) {
+    total = total - (total * (state.appliedPromo.discount / 100));
+  }
+  return total;
+}
 function cartCount(){ return Object.values(state.cart).reduce((s,e)=>s+e.qty,0); }
 
 async function initFirebaseSync(){
@@ -227,32 +242,18 @@ function render(){
   window.scrollTo({ top:0, behavior:'instant' });
 }
 
-// التصميم الجديد للرئيسية باستخدام SVG
 function renderHome(app){
   app.innerHTML = `
     <section class="hero">
       <span class="gear-icon" onclick="go('admin')"><i class="fa-solid fa-gear"></i></span>
-      <div class="hero-logo">
-        <!-- SVG شعار التاج -->
-        <svg viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z" /></svg>
-      </div>
-      <h1>مطعم السلطان</h1>
-      <p>أشهى المشاوي والمناسف في إدلب</p>
+      <div class="hero-logo"><svg viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z" /></svg></div>
+      <h1>مطعم السلطان</h1><p>أشهى المشاوي والمناسف في إدلب</p>
     </section>
-    
     <div class="home-grid">
-      <button class="home-card" onclick="go('menu')">
-        <i class="fa-solid fa-utensils"></i><span>القائمة</span>
-      </button>
-      <button class="home-card" onclick="go('assistant')">
-        <i class="fa-solid fa-robot"></i><span>المساعد</span>
-      </button>
-      <button class="home-card" onclick="go('cart')">
-        <i class="fa-solid fa-cart-shopping"></i><span>السلة</span>
-      </button>
-      <button class="home-card" onclick="go('my_orders')">
-        <i class="fa-solid fa-clipboard-list"></i><span>طلباتي</span>
-      </button>
+      <button class="home-card" onclick="go('menu')"><i class="fa-solid fa-utensils"></i><span>القائمة</span></button>
+      <button class="home-card" onclick="go('assistant')"><i class="fa-solid fa-robot"></i><span>المساعد</span></button>
+      <button class="home-card" onclick="go('cart')"><i class="fa-solid fa-cart-shopping"></i><span>السلة</span></button>
+      <button class="home-card" onclick="go('my_orders')"><i class="fa-solid fa-clipboard-list"></i><span>طلباتي</span></button>
     </div>`;
 }
 
@@ -267,13 +268,17 @@ function renderMenuList(){
   const items = CONFIG.menu.filter(m=>m.category===state.category);
   list.innerHTML = items.map(item=>{
     const isKilo = item.category==='kilo';
+    const img = item.image || 'https://images.unsplash.com/photo-1544025162-831e6f4627a1?w=200&q=80';
     const weightBtns = isKilo ? `<div class="weights-grid">${WEIGHTS.map((w,i)=>`<button class="weight-btn" onclick="addToCart('${item.id}', ${w})">${WEIGHT_LABELS[i]}</button>`).join('')}</div>` 
-                              : `<button class="btn-primary btn-sm" style="margin-top:12px;width:100%" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
+                              : `<button class="btn-primary btn-sm" style="margin-top:12px" onclick="addToCart('${item.id}', null)">أضف للسلة</button>`;
     return `<div class="card menu-item">
-              <div class="menu-item-header">
-                <h3>${esc(item.name)}</h3><span class="menu-price">${fmt(item.price)}${isKilo?' / ك':''}</span>
+              <img src="${esc(img)}" class="menu-img" alt="${esc(item.name)}">
+              <div class="menu-details">
+                <div class="menu-item-header">
+                  <h3>${esc(item.name)}</h3><span class="menu-price">${fmt(item.price)}${isKilo?' / ك':''}</span>
+                </div>
+                ${weightBtns}
               </div>
-              ${weightBtns}
             </div>`;
   }).join('');
 }
@@ -296,34 +301,60 @@ function renderCart(app){
             </div>`;
   }).join('');
 
+  // حقل كوبون الخصم
+  let promoHtml = '';
+  if(state.appliedPromo) {
+    promoHtml = `<div style="display:flex;justify-content:space-between;background:rgba(34,197,94,0.1);color:var(--success);padding:10px;border-radius:8px;margin-top:10px;font-weight:700;">
+      <span><i class="fa-solid fa-ticket"></i> خصم (${state.appliedPromo.code})</span>
+      <span>-${state.appliedPromo.discount}%</span>
+    </div>`;
+  } else {
+    promoHtml = `<div style="display:flex;gap:8px;margin-top:10px">
+      <input type="text" id="promo-input" placeholder="كود الخصم..." style="margin:0; flex:1">
+      <button class="btn-secondary" onclick="applyPromo()" style="width:auto">تطبيق</button>
+    </div>`;
+  }
+
   app.innerHTML = `<h2 class="page-title">الفاتورة</h2>
   <div class="receipt">
-    <div class="receipt-header">
-      <h3>مطعم السلطان</h3><small>فاتورة طلب</small>
-    </div>
+    <div class="receipt-header"><h3>مطعم السلطان</h3><small>فاتورة طلب</small></div>
     ${receiptHtml}
+    ${promoHtml}
     <div class="receipt-total"><span>الإجمالي</span><span>${fmt(cartTotal())}</span></div>
   </div>
 
   <form class="card" id="order-form">
     <h3 style="margin-top:0">بيانات التوصيل</h3>
-    <label>الاسم <input type="text" name="name" required placeholder="الاسم الكامل"></label>
-    <label>رقم الهاتف <input type="tel" name="phone" required placeholder="09XXXXXXXX"></label>
-    <label>العنوان / أقرب معلم <textarea name="address" required rows="2" placeholder="العنوان بالتفصيل..."></textarea></label>
+    <label>الاسم <input type="text" name="name" required></label>
+    <label>رقم الهاتف <input type="tel" name="phone" required></label>
+    <label>العنوان / أقرب معلم <textarea name="address" required rows="2"></textarea></label>
     <label>الموقع (اختياري)
       <button type="button" class="btn-secondary" onclick="startLoc()" style="margin-bottom:8px"><i class="fa-solid fa-location-dot"></i> تحديد موقعي</button>
       <div id="loc-status" style="font-size:12px;color:var(--primary)"></div>
       <input type="url" name="location_url" placeholder="أو الصق رابط خرائط جوجل">
     </label>
-    
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
-      <button type="submit" class="btn-primary" onclick="submitOrder(event, 'web')"><i class="fa-solid fa-check"></i> تأكيد الطلب (مباشر)</button>
+      <button type="submit" class="btn-primary" onclick="submitOrder(event, 'web')"><i class="fa-solid fa-check"></i> تأكيد الطلب</button>
       <button type="button" class="btn-green" onclick="submitOrder(event, 'whatsapp')"><i class="fa-brands fa-whatsapp"></i> إرسال الطلب (واتساب)</button>
     </div>
   </form>`;
 }
 function changeQty(k, d){ state.cart[k].qty += d; if(state.cart[k].qty <= 0) delete state.cart[k]; render(); }
 function startLoc(){ const st = document.getElementById('loc-status'); if(!navigator.geolocation) return st.innerHTML = 'غير مدعوم'; st.textContent = 'جاري التحديد...'; state.watchId = navigator.geolocation.watchPosition(pos => { const acc = pos.coords.accuracy; state.location = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc }; st.innerHTML = `<i class="fa-solid fa-check"></i> تم (دقة ${Math.round(acc)} م)`; if(acc <= 20 && state.watchId){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; } }, err => st.innerHTML = '❌ تعذر التحديد', { enableHighAccuracy:true, maximumAge:0, timeout:15000 }); }
+
+// تطبيق كود الخصم
+function applyPromo(){
+  const code = document.getElementById('promo-input').value.trim().toUpperCase();
+  if(!code) return;
+  const promo = CONFIG.promos.find(p => p.code === code);
+  if(promo) {
+    state.appliedPromo = promo;
+    toast('تم تطبيق كود الخصم!');
+    render(); // إعادة رسم السلة لتحديث الإجمالي
+  } else {
+    toast('كود الخصم غير صحيح');
+  }
+}
 
 async function submitOrder(e, method){
   e.preventDefault();
@@ -338,7 +369,9 @@ async function submitOrder(e, method){
     customer_name: fd.get('name'), phone: fd.get('phone'), address: fd.get('address'),
     location_url: state.location ? `https://maps.google.com/?q=${state.location.lat},${state.location.lng}` : fd.get('location_url'),
     items: cartEntries().map(it=>({ name:it.item.name, qty:it.qty, weight:it.weight, total:it.lineTotal })),
-    total: cartTotal(), status: 'new', createdAt: Date.now()
+    total: cartTotal(), 
+    promo: state.appliedPromo ? state.appliedPromo.code : null,
+    status: 'new', createdAt: Date.now()
   };
 
   try {
@@ -354,8 +387,8 @@ async function submitOrder(e, method){
       window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
     }
 
-    toast(method === 'web' ? 'تم استلام طلبك في الموقع!' : 'تم الحفظ وفتح الواتساب!');
-    state.cart = {}; state.location = null;
+    toast(method === 'web' ? 'تم استلام طلبك!' : 'تم الحفظ وفتح الواتساب!');
+    state.cart = {}; state.location = null; state.appliedPromo = null;
     setTimeout(()=>go('my_orders'), 1000);
   } catch(err){ toast('حدث خطأ، حاول مجدداً'); } finally { btn.disabled = false; btn.innerHTML = oldText; }
 }
@@ -393,13 +426,37 @@ function renderMyOrders(app){
           ${o.items.map(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; return `▪️ ${it.name}${w} × ${it.qty}`; }).join('<br>')}
           <div style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;font-weight:800">الإجمالي: ${fmt(o.total)}</div>
         </div>
-        <button class="btn-secondary" onclick="printInvoice('${o.id}')"><i class="fa-solid fa-print"></i> طباعة الفاتورة (PDF)</button>
+        
+        <!-- أزرار: إعادة الطلب والطباعة -->
+        <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" style="flex:1" onclick="printInvoice('${o.id}')"><i class="fa-solid fa-print"></i> طباعة</button>
+            <button class="btn-primary" style="flex:1; background:var(--success)" onclick='reorder(${JSON.stringify(o.items)})'><i class="fa-solid fa-rotate-right"></i> اطلب مرة أخرى</button>
+        </div>
       </div>`;
     }).join('');
   });
 }
 
-// ===== دالة الطباعة الاحترافية الجديدة =====
+// ميزة إعادة الطلب
+window.reorder = function(oldItems) {
+  let added = 0;
+  oldItems.forEach(oldIt => {
+    const menuItem = CONFIG.menu.find(m => m.name === oldIt.name);
+    if(menuItem) {
+      const key = cartKey(menuItem.id, oldIt.weight);
+      state.cart[key] = { itemId: menuItem.id, weight: oldIt.weight, qty: oldIt.qty };
+      added++;
+    }
+  });
+  if(added > 0) {
+    toast('تمت إضافة الطلب للسلة!');
+    go('cart');
+  } else {
+    toast('عذراً، الأصناف لم تعد متوفرة.');
+  }
+}
+
+// دالة الطباعة
 window.printInvoice = async function(orderId) {
   const { db, doc, getDoc } = window.fireDB;
   try {
@@ -408,14 +465,10 @@ window.printInvoice = async function(orderId) {
     const o = d.data();
     const date = new Date(o.createdAt).toLocaleString('ar-EG');
     
-    // تصميم الفاتورة الاحترافية
     let html = `
       <div style="font-family:'Tajawal',sans-serif; padding: 30px; color: #0f172a; background: #fff; max-width: 800px; margin: 0 auto; position: relative;">
-        
-        <!-- ترويسة الفاتورة -->
         <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 3px solid #e67e22; padding-bottom: 20px; margin-bottom: 20px;">
           <div>
-            <!-- شعار احترافي بالـ SVG -->
             <svg width="60" height="60" viewBox="0 0 24 24" fill="#e67e22"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z" /></svg>
             <h1 style="margin: 10px 0 0; font-size: 28px; color: #e67e22; font-weight: 800;">مطعم السلطان</h1>
             <p style="margin: 5px 0 0; font-size: 14px; color: #64748b;">أشهى المشاوي والمناسف في إدلب</p>
@@ -427,24 +480,19 @@ window.printInvoice = async function(orderId) {
             <p style="margin: 5px 0 0; font-size: 14px;"><b>الهاتف:</b> ${CONFIG.whatsapp}</p>
           </div>
         </div>
-        
-        <!-- بيانات العميل -->
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
           <h3 style="margin: 0 0 10px; font-size: 16px; color: #e67e22;">معلومات العميل</h3>
           <table style="width: 100%; font-size: 14px;">
             <tr><td style="padding: 4px 0;"><b>الاسم:</b> ${esc(o.customer_name)}</td><td style="padding: 4px 0;"><b>الهاتف:</b> ${esc(o.phone)}</td></tr>
             <tr><td colspan="2" style="padding: 4px 0;"><b>العنوان:</b> ${esc(o.address)}</td></tr>
-            ${o.location_url ? `<tr><td colspan="2" style="padding: 4px 0;"><b>الموقع:</b> <a href="${o.location_url}" style="color:#e67e22">رابط الخريطة</a></td></tr>` : ''}
           </table>
         </div>
-
-        <!-- جدول الأصناف -->
         <table style="width:100%; border-collapse:collapse; margin-bottom:25px; text-align:right;">
           <thead>
             <tr style="background-color: #e67e22; color: #fff;">
-              <th style="padding: 12px; border: 1px solid #d35400; font-weight: normal;">الصنف</th>
-              <th style="padding: 12px; border: 1px solid #d35400; font-weight: normal; text-align:center;">الكمية</th>
-              <th style="padding: 12px; border: 1px solid #d35400; font-weight: normal; text-align:left;">الإجمالي</th>
+              <th style="padding: 12px; border: 1px solid #d35400;">الصنف</th>
+              <th style="padding: 12px; border: 1px solid #d35400; text-align:center;">الكمية</th>
+              <th style="padding: 12px; border: 1px solid #d35400; text-align:left;">الإجمالي</th>
             </tr>
           </thead>
           <tbody>
@@ -458,19 +506,14 @@ window.printInvoice = async function(orderId) {
             }).join('')}
           </tbody>
         </table>
-
-        <!-- الإجمالي -->
         <div style="display:flex; justify-content:flex-end; margin-bottom: 40px;">
           <div style="background: #fff3e0; border: 2px solid #e67e22; padding: 15px 30px; border-radius: 8px; text-align:center;">
             <span style="font-size: 16px; color: #64748b; display:block; margin-bottom:5px;">الإجمالي الكلي</span>
             <span style="font-size: 24px; font-weight: 800; color: #e67e22;">${fmt(o.total)}</span>
           </div>
         </div>
-        
-        <!-- التذييل -->
         <div style="text-align:center; font-size: 14px; color: #64748b; border-top: 1px dashed #e2e8f0; padding-top: 20px;">
-          <p style="margin:0 0 5px;">شكراً لتعاملكم معنا! نتمنى لكم وجبة شهية.</p>
-          <p style="margin:0; font-size:12px;">تم إنشاء هذه الفاتورة إلكترونياً بواسطة نظام مطعم السلطان</p>
+          <p style="margin:0;">شكراً لتعاملكم معنا! نتمنى لكم وجبة شهية.</p>
         </div>
       </div>
     `;
@@ -478,27 +521,21 @@ window.printInvoice = async function(orderId) {
     const printArea = document.getElementById('print-area');
     printArea.innerHTML = html;
     printArea.style.display = 'block';
-
-    const app = document.getElementById('app');
-    const nav = document.getElementById('bottomnav');
-    const toastEl = document.getElementById('toast');
-    app.style.display = 'none';
-    nav.style.display = 'none';
-    toastEl.style.display = 'none';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('bottomnav').style.display = 'none';
 
     setTimeout(() => {
       window.print();
       setTimeout(() => {
         printArea.style.display = 'none';
-        app.style.display = 'block';
-        nav.style.display = 'grid';
-        toastEl.style.display = 'block';
+        document.getElementById('app').style.display = 'block';
+        document.getElementById('bottomnav').style.display = 'grid';
       }, 500);
     }, 300);
-
-  } catch(err) { console.error(err); toast('حدث خطأ أثناء الطباعة'); }
+  } catch(err) { toast('حدث خطأ أثناء الطباعة'); }
 };
 
+// ===== لوحة الإدارة =====
 function renderAdmin(app){
   if(!state.adminAuthed){ 
     app.innerHTML = `<h2 class="page-title">الإدارة</h2><div class="card"><input type="password" id="pass" placeholder="كلمة المرور"><button class="btn-primary" style="margin-top:12px" onclick="checkPass()">دخول</button></div>`; 
@@ -532,7 +569,7 @@ function renderAdminContent(){
           <span class="status-badge status-${o.status}">${o.status === 'new' ? 'جديد' : o.status === 'preparing' ? 'قيد التحضير' : o.status === 'on_the_way' ? 'في الطريق' : 'مكتمل'}</span>
           <small style="color:var(--text-muted)">${date}</small>
         </div>
-        <h3 style="margin:0 0 4px">${esc(o.customer_name)} - ${fmt(o.total)}</h3>
+        <h3 style="margin:0 0 4px">${esc(o.customer_name)} - ${fmt(o.total)} ${o.promo ? `<small style="color:var(--success)">(${o.promo})</small>` : ''}</h3>
         <p style="margin:0 0 8px;font-size:14px;color:var(--text-muted)"><i class="fa-solid fa-phone"></i> ${esc(o.phone)} | <i class="fa-solid fa-location-dot"></i> ${esc(o.address)}</p>
         <div style="background:var(--bg);padding:12px;border-radius:8px;font-size:14px">
           ${o.items.map(it => { const w = it.weight ? ` (${WEIGHT_LABELS[WEIGHTS.indexOf(it.weight)]})` : ''; return `▪️ ${it.name}${w} × ${it.qty}`; }).join('<br>')}
@@ -546,13 +583,48 @@ function renderAdminContent(){
       </div>`;
     }).join('');
   } 
+  // ميزة 5: الإحصائيات المتقدمة والرسوم البيانية
   else if (state.adminView === 'dashboard') {
     const totalSales = state.adminOrders.reduce((sum, o) => sum + o.total, 0);
-    c.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div class="card" style="text-align:center"><h3>${state.adminOrders.length}</h3><small>الطلبات</small></div>
-      <div class="card" style="text-align:center;color:var(--primary)"><h3>${fmt(totalSales)}</h3><small>المبيعات</small></div>
-    </div>`;
+    c.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+        <div class="card" style="text-align:center;margin:0"><h3>${state.adminOrders.length}</h3><small>إجمالي الطلبات</small></div>
+        <div class="card" style="text-align:center;color:var(--primary);margin:0"><h3>${fmt(totalSales)}</h3><small>إجمالي المبيعات</small></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">الأصناف الأكثر مبيعاً</h3>
+        <canvas id="topItemsChart" height="200"></canvas>
+      </div>`;
+      
+    const itemCounts = {};
+    state.adminOrders.forEach(o => {
+      o.items.forEach(it => {
+        itemCounts[it.name] = (itemCounts[it.name] || 0) + it.qty;
+      });
+    });
+    const sortedItems = Object.entries(itemCounts).sort((a,b) => b[1] - a[1]).slice(0, 5);
+    const labels = sortedItems.map(i => i[0]);
+    const data = sortedItems.map(i => i[1]);
+
+    setTimeout(() => {
+      const ctx = document.getElementById('topItemsChart').getContext('2d');
+      if(state.chartInstance) state.chartInstance.destroy();
+      state.chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'الكمية المباعة',
+            data: data,
+            backgroundColor: '#e67e22',
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }, 100);
   }
+  // ميزة 1: إدارة الصور وإضافة الأصناف
   else if (state.adminView === 'manage_menu') {
     c.innerHTML = `
       <div class="card">
@@ -560,19 +632,22 @@ function renderAdminContent(){
         <label>اسم الصنف <input type="text" id="new-name" placeholder="مثال: كباب دجاج"></label>
         <label>القسم <select id="new-cat"><option value="kilo">الكيلو</option><option value="mansaf">المناسف</option><option value="sandwich">السندويش</option></select></label>
         <label>السعر <input type="number" id="new-price" placeholder="مثال: 1000"></label>
+        <label>رابط الصورة (URL) <input type="url" id="new-img" placeholder="https://..."></label>
         <button class="btn-primary" onclick="addNewItem()">إضافة الصنف</button>
       </div>
       <div class="card">
         <h3 style="margin-top:0">تعديل / حذف الأصناف</h3>
         ${CONFIG.menu.map(m => `
-          <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px">
-            <input type="text" value="${esc(m.name)}" onchange="updateItemName('${m.id}', this.value)" style="flex:1;margin:0">
-            <input type="number" value="${m.price}" onchange="updateItemPrice('${m.id}', this.value)" style="width:80px;margin:0">
+          <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;flex-wrap:wrap">
+            <input type="text" value="${esc(m.name)}" onchange="updateItem('${m.id}', 'name', this.value)" style="flex:1;margin:0;min-width:120px">
+            <input type="number" value="${m.price}" onchange="updateItem('${m.id}', 'price', this.value)" style="width:80px;margin:0">
+            <input type="url" value="${esc(m.image||'')}" onchange="updateItem('${m.id}', 'image', this.value)" placeholder="رابط الصورة" style="flex:1;margin:0;min-width:120px;font-size:12px">
             <button class="btn-secondary btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="deleteItem('${m.id}')"><i class="fa-solid fa-trash"></i></button>
           </div>
         `).join('')}
       </div>`;
   }
+  // ميزة 2: إدارة أكواد الخصم والإعدادات
   else if (state.adminView === 'settings') {
     c.innerHTML = `
       <div class="card">
@@ -580,19 +655,56 @@ function renderAdminContent(){
         <label>رقم الواتساب <input type="text" id="set-wa" value="${CONFIG.whatsapp}"></label>
         <label>كلمة مرور الإدارة <input type="text" id="set-pass" value="${CONFIG.adminPass}"></label>
         <button class="btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">أكواد الخصم</h3>
+        <div id="promo-list">
+          ${(CONFIG.promos||[]).map((p, i) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span><b>${p.code}</b> - خصم ${p.discount}%</span>
+              <button class="btn-secondary btn-sm" style="color:var(--danger);" onclick="deletePromo(${i})">حذف</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <input type="text" id="new-promo-code" placeholder="الكود (مثال: SULTAN10)" style="margin:0;flex:1;text-transform:uppercase">
+          <input type="number" id="new-promo-disc" placeholder="الخصم %" style="margin:0;width:80px">
+          <button class="btn-primary btn-sm" onclick="addPromo()">إضافة</button>
+        </div>
       </div>`;
   }
 }
 
 function checkPass(){ if(document.getElementById('pass').value === CONFIG.adminPass){ state.adminAuthed = true; render(); } else toast('كلمة مرور خاطئة'); }
 async function updateStatus(id, status){ await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status }); toast('تم التحديث'); }
-async function saveSettings(){ CONFIG.whatsapp = document.getElementById('set-wa').value; CONFIG.adminPass = document.getElementById('set-pass').value; await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); toast('تم الحفظ'); }
+async function saveSettings(){ CONFIG.whatsapp = document.getElementById('set-wa').value; CONFIG.adminPass = document.getElementById('set-pass').value; await saveConfig(); toast('تم الحفظ'); }
 
 async function saveConfig(){ await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); }
-async function addNewItem(){ const name = document.getElementById('new-name').value; const cat = document.getElementById('new-cat').value; const price = parseFloat(document.getElementById('new-price').value); if(!name || !price) return toast('املأ البيانات'); CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price }); await saveConfig(); renderAdminContent(); toast('تمت الإضافة'); }
-async function updateItemName(id, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.name = val; await saveConfig(); toast('تم التعديل'); } }
-async function updateItemPrice(id, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.price = parseFloat(val); await saveConfig(); toast('تم التعديل'); } }
+async function addNewItem(){ 
+  const name = document.getElementById('new-name').value; 
+  const cat = document.getElementById('new-cat').value; 
+  const price = parseFloat(document.getElementById('new-price').value); 
+  const image = document.getElementById('new-img').value;
+  if(!name || !price) return toast('املأ البيانات'); 
+  CONFIG.menu.push({ id: 'item_'+Date.now(), name, category: cat, price, image }); 
+  await saveConfig(); renderAdminContent(); toast('تمت الإضافة'); 
+}
+async function updateItem(id, field, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ it[field] = field==='price' ? parseFloat(val) : val; await saveConfig(); toast('تم التعديل'); } }
 async function deleteItem(id){ if(confirm('هل أنت متأكد من الحذف؟')){ CONFIG.menu = CONFIG.menu.filter(m=>m.id!==id); await saveConfig(); renderAdminContent(); toast('تم الحذف'); } }
+
+// إدارة الكوبونات
+async function addPromo() {
+  const code = document.getElementById('new-promo-code').value.trim().toUpperCase();
+  const disc = parseFloat(document.getElementById('new-promo-disc').value);
+  if(!code || !disc) return toast('املأ بيانات الكوبون');
+  if(!CONFIG.promos) CONFIG.promos = [];
+  CONFIG.promos.push({ code, discount: disc });
+  await saveConfig(); renderAdminContent(); toast('تم إضافة الكوبون');
+}
+async function deletePromo(index) {
+  CONFIG.promos.splice(index, 1);
+  await saveConfig(); renderAdminContent(); toast('تم حذف الكوبون');
+}
 
 function renderAssistant(app){
   app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
@@ -613,10 +725,9 @@ function renderAssistant(app){
 
 function askLocalAI(msg) {
   const m = msg.toLowerCase();
-  if (m.includes('موقع') || m.includes('gps') || m.includes('خريطة')) return "لتحديد موقعك: تأكد من تفعيل GPS، ثم اضغط على 'تحديد موقعي' في السلة واسمح للمتصفح بالوصول. إذا لم يعمل، الصق رابط موقعك من خرائط جوجل.";
+  if (m.includes('موقع') || m.includes('gps')) return "لتحديد موقعك: تأكد من تفعيل GPS، ثم اضغط على 'تحديد موقعي' في السلة واسمح للمتصفح بالوصول.";
   if (m.includes('تأخير') || m.includes('وين طلبي')) return `يمكنك مراسلة الإدارة على الواتساب ${CONFIG.whatsapp} للاستفسار، أو تتبع طلبك من قسم 'طلباتي'.`;
-  if (m.includes('ازا') || m.includes('طلب') || m.includes('سلة')) return "للطلب: اذهب للقائمة، أضف الأصناف، ثم اضغط على السلة واملأ بياناتك واضغط إرسال.";
-
+  
   let people = null, budget = null;
   const peopleMatch = m.match(/(\d+)\s*(شخص|اشخاص|أشخاص|نفر)/); if (peopleMatch) people = parseInt(peopleMatch[1]);
   if (m.includes('شخصين') || m.includes('تنين') || m.includes('2')) people = 2;
@@ -634,7 +745,22 @@ function askLocalAI(msg) {
   return "أهلاً بك! يمكنك سؤالي عن: اقتراح وجبات، حل مشاكل GPS، أو الاستفسار عن الطلبات.";
 }
 
-function enableNotifications(){ if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات'); Notification.requestPermission().then(p => { if(p === 'granted') { new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{}); toast('تم تفعيل التنبيهات'); } }); }
+// ===== تفعيل الإشعارات (FCM) =====
+function enableNotifications(){ 
+  if (!("Notification" in window)) return toast('المتصفح لا يدعم الإشعارات'); 
+  Notification.requestPermission().then(async (p) => { 
+    if(p === 'granted') { 
+      toast('تم تفعيل التنبيهات المحلية'); 
+      try {
+        // تم وضع مفتاح VAPID الخاص بك هنا
+        const token = await window.fireDB.getToken(window.fireDB.messaging, { vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI' });
+        if (token) {
+          console.log("FCM Token:", token);
+        }
+      } catch(e) { console.log('FCM Error:', e); }
+    } 
+  }); 
+}
 
 window.onload = async () => { initFirebaseSync(); if(location.hash === '#admin'){ state.tab = 'admin'; } render(); };
 window.addEventListener('hashchange', () => { if(location.hash === '#admin'){ state.tab = 'admin'; render(); } });
