@@ -1942,21 +1942,31 @@ window.copyShamAccount = function() {
     }
 }
 
-// فتح تطبيق شام كاش (APK) مباشرة عبر Intent على أندرويد
+// فتح تطبيق شام كاش (APK) مباشرة — بدون فتح الموقع
 window.openShamCashApp = function() {
     // package name الرسمي: com.shmacash.shamcash
-    const intentUrl = 'intent://#Intent;package=com.shmacash.shamcash;scheme=https;S.browser_fallback_url=https%3A%2F%2Fshamcash.sy;end';
-    
-    // محاولة فتح التطبيق
-    window.location.href = intentUrl;
-    
-    // رسالة توضيحية
+    // بدون browser_fallback_url حتى ما يفتح الموقع أبداً
+    const intentUrl = 'intent://#Intent;package=com.shmacash.shamcash;end';
+
     toast('جاري فتح تطبيق شام كاش...');
-    
-    // احتياطي: إذا لم ينفتح التطبيق بعد ثانيتين (مثلاً غير مثبت)
-    setTimeout(() => {
-        // يمكن للمستخدم الرجوع يدوياً. لا نفتح الموقع تلقائياً حتى لا يزعج المستخدم.
-    }, 2000);
+
+    try {
+        // طريقة iframe (تشتغل أحسن على كثير متصفحات أندرويد)
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = intentUrl;
+        document.body.appendChild(iframe);
+
+        setTimeout(() => {
+            window.location.href = intentUrl;
+        }, 400);
+
+        setTimeout(() => {
+            try { document.body.removeChild(iframe); } catch(e) {}
+        }, 2000);
+    } catch (e) {
+        window.location.href = intentUrl;
+    }
 };
 
 window.toggleSchedule = function() {
