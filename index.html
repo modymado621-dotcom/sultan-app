@@ -434,13 +434,15 @@ input[type='radio'],input[type='checkbox']{accent-color:var(--primary)}
   border-radius:28px;
   box-shadow:var(--shadow);
   background:var(--surface-muted);
+  direction:ltr; /* مهم: السلايدر يشتغل LTR حتى ما تنكسر الشرائح في RTL */
 }
 .slider-container.active{display:block}
-.slider-container::after{content:'';position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,rgba(20,11,7,.48));pointer-events:none}
-.slider-track{display:flex;height:100%;transition:transform .55s cubic-bezier(.22,1,.36,1)}
-.slider-slide{min-width:100%;height:100%}
+.slider-container::after{content:'';position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,rgba(20,11,7,.48));pointer-events:none;z-index:1}
+.slider-track{display:flex;height:100%;width:100%;transition:transform .55s cubic-bezier(.22,1,.36,1);will-change:transform}
+.slider-slide{min-width:100%;width:100%;height:100%;flex:0 0 100%;position:relative;background:linear-gradient(145deg,#4a2415,#21130d)}
 .slider-slide img{width:100%;height:100%;display:block;object-fit:cover}
-.slider-dots{position:absolute;z-index:2;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.slider-slide .slide-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f0cd7d;font-weight:800;font-size:18px;text-align:center;padding:20px}
+.slider-dots{position:absolute;z-index:2;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:6px;direction:ltr}
 .slider-dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.55);cursor:pointer;transition:width .25s ease,background .25s ease}
 .slider-dot.active{width:24px;background:#fff}
 .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
@@ -734,19 +736,20 @@ body.dark-mode .home-card:nth-child(4) .app-icon{background:linear-gradient(145d
 
 
 /* Advanced ordering features */
+.menu-item{position:relative}
 .favorite-btn{
-  position:absolute;z-index:6;top:10px;inset-inline-end:10px;
-  width:40px;height:40px;border-radius:50%;border:1px solid var(--border);
+  position:absolute;z-index:6;top:18px;inset-inline-start:18px;
+  width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
   display:flex;align-items:center;justify-content:center;
-  color:var(--text-muted);background:color-mix(in srgb,var(--surface) 88%,transparent);
+  color:var(--text-muted);background:color-mix(in srgb,var(--surface) 92%,transparent);
   box-shadow:var(--shadow-sm);backdrop-filter:blur(8px);transition:transform .18s ease,color .18s ease,background .18s ease;
 }
-.favorite-btn .app-icon{font-size:20px}
+.favorite-btn .app-icon{font-size:18px}
 .favorite-btn:active{transform:scale(.9)}
 .favorite-btn.active{color:#fff;background:linear-gradient(145deg,#c2413a,#6d2137);border-color:transparent}
 .favorite-btn.active .app-icon svg{fill:currentColor}
 .best-badge{
-  position:absolute;z-index:6;top:10px;inset-inline-start:10px;
+  position:absolute;z-index:6;top:18px;inset-inline-end:18px;
   display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
   color:#2a1a12;background:linear-gradient(135deg,#f0cd7d,#c79a3b);
   font-size:11px;font-weight:900;box-shadow:0 12px 24px -16px rgba(199,154,59,.95);
@@ -930,7 +933,7 @@ const DEFAULT_CONFIG = {
   mapUrl: 'https://maps.google.com/?q=Idlib+Benish',
   shamCashAccount: '',
   aiApiKey: '',           // مفتاح Groq المجاني من console.groq.com
-  aiModel: 'openai/gpt-oss-20b',  // نموذج مجاني وسريع على Groq
+  aiModel: 'llama-3.1-8b-instant',  // نموذج مجاني وسريع على Groq
   operations: {
     prepBaseMinutes: 20,
     deliveryMinutes: 25,
@@ -1236,9 +1239,10 @@ function foodSvg(type) {
 
 function getItemThumbHtml(item, extraClass='') {
   const type = itemVisualType(item);
-  const image = String(item?.image || '');
-  const hasRealImage = image && !image.includes('3075977') && !image.includes('cdn-icons-png.flaticon.com/512/3075/');
+  const image = String(item?.image || '').trim();
+  const hasRealImage = image.length > 8 && !image.includes('3075977') && !image.includes('cdn-icons-png.flaticon.com');
   const chip = type.startsWith('mansaf') ? 'صينية عائلية' : item?.category === 'combo' ? 'عرض خاص' : item?.category === 'sandwich' ? 'طازج' : 'على الفحم';
+  // دائماً نضع الرسم كخلفية، والصورة الحقيقية فوقه إن وُجدت
   return `<div class="menu-thumb thumb-${type} ${extraClass}" aria-label="صورة ${esc(item?.name || 'الصنف')}">
     ${foodSvg(type)}
     ${hasRealImage ? `<img src="${esc(image)}" class="menu-img-real" alt="${esc(item?.name || '')}" loading="lazy" onerror="this.remove()">` : ''}
@@ -1276,13 +1280,17 @@ function normalizeConfig(cfg) {
     if (item.prepMinutes === undefined) item.prepMinutes = '';
     if (item.calories === undefined) item.calories = '';
     // إذا ما في صورة حقيقية، نستخدم الصورة الافتراضية من DEFAULT_CONFIG
-    if (!item.image) {
+    if (!item.image || String(item.image).trim() === '') {
       const def = DEFAULT_CONFIG.menu.find(m => m.id === item.id);
       if (def && def.image) item.image = def.image;
     }
   });
+  // شعار افتراضي إن لم يُرفع شعار
+  if (!merged.logo) {
+    merged.logo = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=200&q=80';
+  }
   if (!merged.aiApiKey) merged.aiApiKey = '';
-  if (!merged.aiModel) merged.aiModel = 'openai/gpt-oss-20b';
+  if (!merged.aiModel) merged.aiModel = 'llama-3.1-8b-instant';
   return merged;
 }
 
@@ -1531,9 +1539,11 @@ window.changeSlide = function(index) {
     const track = document.getElementById('slider-track');
     const dots = document.querySelectorAll('.slider-dot');
     if(!track) return;
-    // في RTL نستخدم قيمة سالبة عشان السلايدر يتحرك بالاتجاه الصحيح
-    track.style.transform = `translateX(${-index * 100}%)`;
-    dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+    const slides = track.children.length;
+    const safeIndex = ((index % slides) + slides) % slides;
+    track.style.transform = `translateX(-${safeIndex * 100}%)`;
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === safeIndex));
+    track.dataset.current = String(safeIndex);
 }
 let sliderInterval;
 window.startSlider = function() {
@@ -1541,7 +1551,7 @@ window.startSlider = function() {
     if(!track) return;
     const slides = track.children.length;
     if(slides <= 1) return;
-    let current = 0;
+    let current = Number(track.dataset.current || 0);
     clearInterval(sliderInterval);
     sliderInterval = setInterval(() => {
         current = (current + 1) % slides;
@@ -1556,18 +1566,25 @@ function renderHome(app){
   const isDark = document.body.classList.contains('dark-mode');
   const themeIcon = isDark ? 'sun' : 'moon';
   
-  // بنرات متحركة افتراضية بصور حقيقية للمشاوي والمناسف
+  // بنرات متحركة افتراضية بصور مشاوي (مصادر متعددة لضمان الظهور)
   const defaultBanners = [
-    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=900&q=80',
-    'https://images.unsplash.com/photo-1544025162-d766902238da?w=900&q=80',
-    'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=900&q=80',
-    'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=900&q=80'
+    {img:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80', title:'مشاوي على الفحم'},
+    {img:'https://images.unsplash.com/photo-1544025162-d766902238da?auto=format&fit=crop&w=900&q=80', title:'لحوم طازجة'},
+    {img:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=900&q=80', title:'أجنحة متبلة'},
+    {img:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=900&q=80', title:'كباب السلطان'}
   ];
   const validImages = (CONFIG.sliderImages || []).filter(img => img);
-  const bannerImages = validImages.length > 0 ? validImages : defaultBanners;
-  const slides = bannerImages.map((img, i) => `<div class="slider-slide"><img src="${img}" alt="عرض ${i+1}" loading="lazy"></div>`).join('');
-  const dots = bannerImages.map((_, i) => `<div class="slider-dot ${i===0?'active':''}" onclick="changeSlide(${i})"></div>`).join('');
-  const sliderHtml = `<div class="slider-container active"><div class="slider-track" id="slider-track">${slides}</div><div class="slider-dots">${dots}</div></div>`;
+  const bannerItems = validImages.length > 0
+    ? validImages.map((img,i)=>({img, title:`عرض ${i+1}`}))
+    : defaultBanners;
+  const slides = bannerItems.map((b, i) => `
+    <div class="slider-slide">
+      <div class="slide-fallback">${esc(b.title)}</div>
+      <img src="${esc(b.img)}" alt="${esc(b.title)}" loading="${i===0?'eager':'lazy'}"
+           onerror="this.style.display='none'">
+    </div>`).join('');
+  const dots = bannerItems.map((_, i) => `<div class="slider-dot ${i===0?'active':''}" onclick="changeSlide(${i})"></div>`).join('');
+  const sliderHtml = `<div class="slider-container active" dir="ltr"><div class="slider-track" id="slider-track" data-current="0">${slides}</div><div class="slider-dots">${dots}</div></div>`;
 
   const marqueesHtml = `
     <div class="marquee-container welcome">
@@ -2861,9 +2878,9 @@ function renderAssistant(app){
 }
 
 async function askAI(userMsg) {
-  // إذا ما في مفتاح API نستخدم الرد المحلي
-  if (!CONFIG.aiApiKey) {
-    return askLocalAI(userMsg);
+  const apiKey = (CONFIG.aiApiKey || '').trim();
+  if (!apiKey) {
+    return askLocalAI(userMsg) + '\n\n(⚠️ لإضافة الذكاء الاصطناعي: روح للإدارة ← الإعدادات ← الصق مفتاح Groq)';
   }
 
   // بناء معلومات القائمة الحالية
@@ -2873,7 +2890,7 @@ async function askAI(userMsg) {
     .join('\n');
 
   const systemPrompt = `أنت مساعد ذكي لمطعم "السلطان" في إدلب (بنش - شرقي السيتي مول).
-رد دائماً بالعربي اللهجة السورية العامية بأسلوب ودود ومهذب وقصير.
+رد دائماً بالعربي اللهجة السورية العامية بأسلوب ودود ومهذب وقصير ومفيد.
 معلومات المطعم:
 - الموقع: ${CONFIG.locationText || 'إدلب - بنش'}
 - الواتساب: ${CONFIG.whatsapp || ''}
@@ -2887,38 +2904,67 @@ ${menuInfo || 'القائمة غير متوفرة حالياً'}
 - الإجابة عن الأسعار والتوصيل
 - توجيهه لصفحة القائمة أو الحجز
 
-إذا سأل عن شيء خارج نطاق المطعم، وجهه بلطف للأسئلة المتعلقة بالمطعم فقط.`;
+إذا سأل عن شيء خارج نطاق المطعم، وجهه بلطف للأسئلة المتعلقة بالمطعم فقط.
+جاوب على السؤال مباشرة ولا تكرر نفس الجملة الثابتة.`;
 
-  try {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${CONFIG.aiApiKey}`
-      },
-      body: JSON.stringify({
-        model: CONFIG.aiModel || 'openai/gpt-oss-20b',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userMsg }
-        ],
-        temperature: 0.7,
-        max_tokens: 400
-      })
-    });
+  // نماذج مجانية شائعة على Groq (نجرب بالترتيب إذا فشل واحد)
+  const modelsToTry = [
+    CONFIG.aiModel || 'llama-3.1-8b-instant',
+    'llama-3.1-8b-instant',
+    'llama-3.3-70b-versatile',
+    'gemma2-9b-it'
+  ];
+  // إزالة التكرار
+  const uniqueModels = [...new Set(modelsToTry)];
 
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error('Groq error:', errText);
-      return askLocalAI(userMsg);
+  let lastError = '';
+  for (const model of uniqueModels) {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userMsg }
+          ],
+          temperature: 0.7,
+          max_tokens: 500
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        lastError = errText;
+        console.error('Groq error (' + model + '):', errText);
+        // إذا المفتاح غلط، ما في داعي نجرب نماذج ثانية
+        if (res.status === 401 || res.status === 403) {
+          return '⚠️ مفتاح API غير صحيح أو منتهي. ادخل console.groq.com وخذ مفتاح جديد والصقه من الإعدادات.';
+        }
+        continue;
+      }
+
+      const data = await res.json();
+      const reply = data.choices?.[0]?.message?.content?.trim();
+      if (reply) {
+        // حفظ النموذج اللي اشتغل
+        if (CONFIG.aiModel !== model) {
+          CONFIG.aiModel = model;
+        }
+        return reply;
+      }
+    } catch (e) {
+      lastError = String(e.message || e);
+      console.error(e);
     }
-
-    const data = await res.json();
-    return data.choices?.[0]?.message?.content?.trim() || askLocalAI(userMsg);
-  } catch (e) {
-    console.error(e);
-    return askLocalAI(userMsg);
   }
+
+  console.error('All Groq models failed:', lastError);
+  return 'تعذر الاتصال بالذكاء الاصطناعي حالياً. تأكد من المفتاح والإنترنت، أو جرب لاحقاً.\n\n' + askLocalAI(userMsg);
 }
 
 function askLocalAI(msg) {
