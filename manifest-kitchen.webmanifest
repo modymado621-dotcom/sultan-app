@@ -1,0 +1,19 @@
+{
+  "name": "مطبخ مطعم السلطان",
+  "short_name": "مطبخ السلطان",
+  "start_url": "./index.html?app=kitchen",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2a1a12",
+  "theme_color": "#2a1a12",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3075/3075977.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
