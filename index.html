@@ -650,6 +650,10 @@ body.dark-mode .shamcash-box .account-number{color:#9fd7e8}
 .app-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;line-height:0}
 .app-icon svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 .nav-btn .app-icon{font-size:23px}
+.nav-btn .app-icon-img img{width:22px;height:22px;object-fit:contain;filter:none}
+.nav-btn.active .app-icon-img img{filter:brightness(0) invert(1)}
+body.dark-mode .nav-btn.active .app-icon-img img{filter:none}
+.home-card .app-icon-img img{width:30px;height:30px;object-fit:contain}
 .home-card .app-icon{
   width:60px;height:60px;border-radius:21px;font-size:30px;color:var(--primary);
   background:linear-gradient(145deg,var(--primary-soft),color-mix(in srgb,var(--primary-soft) 55%,var(--surface)));
@@ -738,22 +742,33 @@ body.dark-mode .home-card:nth-child(4) .app-icon{background:linear-gradient(145d
 /* Advanced ordering features */
 .menu-item{position:relative}
 .favorite-btn{
-  position:absolute;z-index:6;top:18px;inset-inline-start:18px;
+  position:absolute;z-index:6;top:10px;inset-inline-start:10px;
   width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
   display:flex;align-items:center;justify-content:center;
   color:var(--text-muted);background:color-mix(in srgb,var(--surface) 92%,transparent);
   box-shadow:var(--shadow-sm);backdrop-filter:blur(8px);transition:transform .18s ease,color .18s ease,background .18s ease;
+}
+.menu-item .favorite-btn{
+  /* فوق صورة الصنف فقط (الجهة اليمنى في RTL) */
+  top:18px; inset-inline-start:18px;
 }
 .favorite-btn .app-icon{font-size:18px}
 .favorite-btn:active{transform:scale(.9)}
 .favorite-btn.active{color:#fff;background:linear-gradient(145deg,#c2413a,#6d2137);border-color:transparent}
 .favorite-btn.active .app-icon svg{fill:currentColor}
 .best-badge{
-  position:absolute;z-index:6;top:18px;inset-inline-end:18px;
+  position:absolute;z-index:6;top:10px;inset-inline-end:10px;
   display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
   color:#2a1a12;background:linear-gradient(135deg,#f0cd7d,#c79a3b);
   font-size:11px;font-weight:900;box-shadow:0 12px 24px -16px rgba(199,154,59,.95);
+  max-width:calc(100% - 24px); white-space:nowrap;
 }
+/* في بطاقة القائمة: الشارة فوق الصورة مو فوق السعر */
+.menu-item .best-badge{
+  top:auto; bottom:18px; inset-inline-start:18px; inset-inline-end:auto;
+  font-size:10px; padding:4px 8px;
+}
+.menu-item .menu-price{position:relative;z-index:2}
 .best-badge .app-icon{font-size:14px}
 .menu-ingredients{margin:5px 0 0;color:var(--text-muted);font-size:11.5px;font-weight:600;line-height:1.55}
 .menu-ingredients b{color:var(--text)}
@@ -948,7 +963,7 @@ const DEFAULT_CONFIG = {
   exchangeRates: { USD: 15000, TRY: 500 },
   promos: [{ code: 'SULTAN10', discount: 10 }],
   logo: null,
-  sliderImages: [null, null, null],
+  sliderImages: [null, null, null, null],
   icons: { home: null, menu: null, cart: null, my_orders: null, assistant: null, reservations: null },
   menu: [
     { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1544025162-d766902238da?auto=format&fit=crop&w=600&q=80', available: true },
@@ -1061,23 +1076,22 @@ async function initFirebaseSync(){
 
   onSnapshot(collection(db, "orders"), (snap) => {
     const orders = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
+    const prevIds = window.__knownOrderIds || new Set((state.adminOrders || []).map(o => o.id));
     const wasEmpty = state.adminOrders.length === 0;
     state.adminOrders = orders;
+
+    // اكتشاف الطلبات الجديدة حتى لو الأدمن بصفحة ثانية أو المتصفح بالخلفية
+    const newOrders = orders.filter(o => o.status === 'new' && !prevIds.has(o.id));
+    window.__knownOrderIds = new Set(orders.map(o => o.id));
+
+    if (!wasEmpty && newOrders.length > 0 && state.adminAuthed && state.notificationsEnabled) {
+      notifyNewOrder(newOrders[0]);
+    }
     
     if(document.getElementById('kds-overlay').classList.contains('active')) renderKDSContent();
 
     if(state.tab === 'admin' && state.adminAuthed && (state.adminView === 'orders' || state.adminView === 'kds')){
       if(state.adminView === 'orders') renderAdminContent();
-      
-      if(!wasEmpty && orders.length > 0 && orders[0].status === 'new' && state.notificationsEnabled) {
-        const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
-        audio.volume = 1.0;
-        audio.play().catch(e => console.log('المتصفح يمنع الصوت التلقائي. اضغط تفعيل الصوت في الإدارة.'));
-        
-        if(Notification.permission === "granted") {
-            new Notification("طلب جديد!", { body: "وصل طلب جديد إلى مطعم السلطان." });
-        }
-      }
     }
     if(state.tab === 'my_orders') renderMyOrders(document.getElementById('app'));
     if(state.tab === 'home' || state.tab === 'menu' || state.tab === 'cart') render();
@@ -1129,6 +1143,11 @@ const APP_ICON_PATHS = {
 };
 
 function getIconHtml(key) {
+  // إذا رفع الأدمن صورة مخصصة للأيقونة نستخدمها
+  const custom = CONFIG.icons && CONFIG.icons[key];
+  if (custom) {
+    return `<span class="app-icon app-icon-img" aria-hidden="true"><img src="${esc(custom)}" alt="" style="width:1em;height:1em;object-fit:contain;display:block;"></span>`;
+  }
   const path = APP_ICON_PATHS[key] || APP_ICON_PATHS.menu;
   return `<span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${path}</svg></span>`;
 }
@@ -1266,7 +1285,8 @@ function makeTables(indoorCount = 8, outdoorCount = 6) {
 function normalizeConfig(cfg) {
   const merged = { ...DEFAULT_CONFIG, ...(cfg || {}) };
   merged.icons = { ...DEFAULT_CONFIG.icons, ...(merged.icons || {}) };
-  merged.sliderImages = Array.isArray(merged.sliderImages) ? merged.sliderImages : [null,null,null];
+  merged.sliderImages = Array.isArray(merged.sliderImages) ? merged.sliderImages : [null,null,null,null];
+  while (merged.sliderImages.length < 4) merged.sliderImages.push(null);
   merged.exchangeRates = { ...DEFAULT_CONFIG.exchangeRates, ...(merged.exchangeRates || {}) };
   merged.operations = { ...DEFAULT_CONFIG.operations, ...(merged.operations || {}) };
   merged.tables = Array.isArray(merged.tables) && merged.tables.length ? merged.tables : makeTables(merged.operations.indoorTables, merged.operations.outdoorTables);
@@ -2528,7 +2548,7 @@ function renderAdminContent(){
     const logoPreview = CONFIG.logo ? `<img src="${CONFIG.logo}" style="max-width:120px; margin-bottom:10px; border-radius:8px;">` : `<div style="width:80px;height:80px;background:var(--bg);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="fa-solid fa-image" style="font-size:30px;color:var(--text-muted)"></i></div>`;
     
     let sliderUploadHtml = '';
-    for(let i=0; i<3; i++) {
+    for(let i=0; i<4; i++) {
         const img = CONFIG.sliderImages && CONFIG.sliderImages[i];
         sliderUploadHtml += `<div style="margin-bottom:10px; padding:10px; border:1px solid var(--border); border-radius:8px; display:flex; align-items:center; gap:10px;">
             ${img ? `<img src="${img}" style="width:60px; height:40px; object-fit:cover; border-radius:4px;">` : `<div style="width:60px; height:40px; background:var(--bg); border-radius:4px; display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-image" style="color:var(--text-muted)"></i></div>`}
@@ -2538,6 +2558,25 @@ function renderAdminContent(){
         </div>`;
     }
 
+    const iconKeys = [
+      { key:'home', label:'الرئيسية' },
+      { key:'menu', label:'القائمة' },
+      { key:'cart', label:'السلة' },
+      { key:'my_orders', label:'طلباتي' },
+      { key:'reservations', label:'حجز طاولة' },
+      { key:'assistant', label:'المساعد' }
+    ];
+    let iconsUploadHtml = iconKeys.map(({key,label}) => {
+      const img = CONFIG.icons && CONFIG.icons[key];
+      return `<div style="margin-bottom:10px;padding:10px;border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:10px;">
+        ${img ? `<img src="${img}" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:var(--bg);">` : `<div style="width:40px;height:40px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;">${getIconHtml(key)}</div>`}
+        <span style="font-weight:800;flex:1;">${label}</span>
+        <label for="icon-file-${key}" class="btn-secondary btn-sm" style="cursor:pointer;margin:0;"><i class="fa-solid fa-upload"></i> رفع</label>
+        <input type="file" id="icon-file-${key}" accept="image/*" style="display:none" onchange="uploadNavIcon('${key}', this)">
+        ${img ? `<button class="btn-secondary btn-sm" style="color:var(--danger)" onclick="removeNavIcon('${key}')"><i class="fa-solid fa-trash"></i></button>` : ''}
+      </div>`;
+    }).join('');
+
     c.innerHTML = `
       <div class="card" style="text-align:center;">
         <h3>شعار المطعم</h3>${logoPreview}
@@ -2545,13 +2584,18 @@ function renderAdminContent(){
             <label for="logo-file" class="btn-secondary" style="cursor:pointer; display:inline-flex; padding:10px 20px; color:var(--primary);">${getIconHtml('upload')} رفع شعار</label>
             <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="uploadLogo(this)">
             ${CONFIG.logo?`<button class="btn-secondary" style="display:inline-flex;padding:10px 16px;color:var(--danger)" onclick="removeLogo()">إزالة الشعار</button>`:''}
-            <p style="color:var(--text-muted);font-size:12.5px;font-weight:700">يفضل شعار بخلفية شفافة؛ سيُحفظ بصيغة PNG دون قص أطرافه.</p>
+            <p style="color:var(--text-muted);font-size:12.5px;font-weight:700">يفضل شعار بخلفية شفافة؛ سيُحفظ بصيغة PNG.</p>
         </div>
       </div>
       <div class="card">
         <h3>البنر المتحرك (الصفحة الرئيسية)</h3>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">ارفع حتى 3 صور لتظهر كبنر متحرك. ستُقص تلقائياً بمقاس عريض 16:9 وتُضغط قبل الحفظ.</p>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">ارفع حتى 4 صور. تُضغط تلقائياً بمقاس عريض قبل الحفظ. إذا ما رفعت صور، تظهر بنرات افتراضية.</p>
         ${sliderUploadHtml}
+      </div>
+      <div class="card">
+        <h3>أيقونات شريط التنقل</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">ارفع صورة مربعة لكل أيقونة (يفضل PNG شفاف 128×128).</p>
+        ${iconsUploadHtml}
       </div>
     `;
   }
@@ -2687,7 +2731,8 @@ window.uploadSliderImg = async function(index, input) {
         toast('جاري معالجة الصورة...');
         try {
             const base64 = await compressImage(input.files[0], { width:1200, height:675, fit:'cover', quality:.82 });
-            if(!CONFIG.sliderImages) CONFIG.sliderImages = [null, null, null];
+            if(!CONFIG.sliderImages) CONFIG.sliderImages = [null, null, null, null];
+            while (CONFIG.sliderImages.length <= index) CONFIG.sliderImages.push(null);
             CONFIG.sliderImages[index] = base64;
             await saveConfig(); toast('تم الحفظ!'); renderAdminContent();
         } catch(e) { toast('خطأ'); }
@@ -2795,6 +2840,23 @@ function compressImage(file, options = 400) {
 
 window.uploadLogo = async function(input) { if (input.files && input.files[0]) { const b = await compressImage(input.files[0], { width:700, height:700, fit:'contain', type:'image/png' }); CONFIG.logo = b; await saveConfig(); renderAdminContent(); toast('تم حفظ الشعار'); } }
 window.removeLogo = async function() { CONFIG.logo = null; await saveConfig(); renderAdminContent(); toast('تمت إزالة الشعار'); }
+window.uploadNavIcon = async function(key, input) {
+  if (!input.files || !input.files[0]) return;
+  toast('جاري رفع الأيقونة...');
+  const b = await compressImage(input.files[0], { width:128, height:128, fit:'contain', type:'image/png', quality:.9 });
+  if (!CONFIG.icons) CONFIG.icons = {};
+  CONFIG.icons[key] = b;
+  await saveConfig();
+  renderAdminContent();
+  toast('تم حفظ أيقونة ' + key);
+}
+window.removeNavIcon = async function(key) {
+  if (!CONFIG.icons) CONFIG.icons = {};
+  CONFIG.icons[key] = null;
+  await saveConfig();
+  renderAdminContent();
+  toast('تمت إزالة الأيقونة');
+}
 window.previewAddImage = async function(input) { if (input.files && input.files[0]) { const p = document.getElementById('new-img-preview'); p.style.display='block'; p.src=URL.createObjectURL(input.files[0]); document.getElementById('new-img-base64').value = await compressImage(input.files[0], { width:700, height:700, fit:'cover', quality:.82 }); } }
 window.changeItemImage = async function(id, input) { if (input.files && input.files[0]) { toast('جاري قص الصورة وضغطها...'); const b = await compressImage(input.files[0], { width:700, height:700, fit:'cover', quality:.82 }); const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.image=b; await saveConfig(); renderAdminContent(); toast('تم حفظ صورة الصنف'); } } }
 window.removeItemImage = async function(id) { const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.image=''; await saveConfig(); renderAdminContent(); toast('تمت إزالة الصورة وستظهر الرسمة الافتراضية'); } }
@@ -2818,22 +2880,122 @@ async function addNewItem(){
 async function updateItem(id, field, val){ const it = CONFIG.menu.find(m=>m.id===id); if(it){ const numericFields=['price','spicyLevel','servings','prepMinutes','calories']; it[field] = numericFields.includes(field) ? (val===''?'':parseFloat(val)) : val; await saveConfig(); toast('تم حفظ تعديل الصنف'); } }
 async function deleteItem(id){ if(confirm('حذف؟')){ CONFIG.menu = CONFIG.menu.filter(m=>m.id!==id); await saveConfig(); renderAdminContent(); toast('تم'); } }
 
-window.enableSoundAndNotifs = async function() {
-  const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
-  audio.volume = 0.01;
-  audio.play().then(() => { audio.pause(); toast('تم تفعيل الصوت بنجاح!'); }).catch(e => toast('يرجى التفاعل مع الشاشة أولاً'));
+// صوت مسبق التحميل عشان يشتغل حتى بالخلفية قدر الإمكان
+window.__orderAudio = null;
+window.__pendingOrderAlert = false;
 
-  if (!("Notification" in window)) return;
-  
+function ensureOrderAudio() {
+  if (!window.__orderAudio) {
+    window.__orderAudio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+    window.__orderAudio.preload = 'auto';
+    window.__orderAudio.volume = 1.0;
+  }
+  return window.__orderAudio;
+}
+
+function playOrderSound() {
+  try {
+    const audio = ensureOrderAudio();
+    audio.currentTime = 0;
+    const p = audio.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        // المتصفح منع الصوت بالخلفية → نخزن تنبيه ونشغله أول ما يرجع التبويب
+        window.__pendingOrderAlert = true;
+      });
+    }
+  } catch (e) {
+    window.__pendingOrderAlert = true;
+  }
+}
+
+function showOrderNotification(order) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const name = order?.customer_name || order?.name || 'زبون';
+    const total = order?.total != null ? ` · ${Number(order.total).toLocaleString('en-US')} ل.س` : '';
+    const n = new Notification('طلب جديد — مطعم السلطان', {
+      body: `طلب من ${name}${total}`,
+      tag: 'sultan-new-order',
+      renotify: true,
+      requireInteraction: true,
+      silent: false, // صوت نظام الإشعارات حتى لو التبويب بالخلفية
+      dir: 'rtl',
+      lang: 'ar'
+    });
+    n.onclick = () => {
+      window.focus();
+      state.tab = 'admin';
+      state.adminView = 'orders';
+      render();
+      n.close();
+    };
+  } catch (e) {
+    console.log('Notification error', e);
+  }
+}
+
+function notifyNewOrder(order) {
+  playOrderSound();
+  showOrderNotification(order);
+  try {
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+  } catch (e) {}
+  // إذا التبويب مخفي، نأكد إن الصوت ينطلق عند الرجوع
+  if (document.hidden) window.__pendingOrderAlert = true;
+}
+
+// لما يرجع المستخدم للمتصفح/التطبيق نشغّل أي تنبيه معلّق
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && window.__pendingOrderAlert && state.notificationsEnabled) {
+    window.__pendingOrderAlert = false;
+    playOrderSound();
+  }
+});
+
+window.enableSoundAndNotifs = async function() {
+  // فتح قفل الصوت بتفاعل المستخدم (ضروري للمتصفحات)
+  try {
+    const audio = ensureOrderAudio();
+    audio.volume = 0.05;
+    await audio.play();
+    audio.pause();
+    audio.currentTime = 0;
+    audio.volume = 1.0;
+  } catch (e) {
+    toast('اضغط مرة ثانية لتفعيل الصوت');
+  }
+
+  if (!('Notification' in window)) {
+    toast('المتصفح لا يدعم الإشعارات');
+    return;
+  }
+
   if (state.notificationsEnabled) {
-      state.notificationsEnabled = false; localStorage.setItem('notifsEnabled', 'false'); toast('تم كتم الإشعارات'); render();
+    state.notificationsEnabled = false;
+    localStorage.setItem('notifsEnabled', 'false');
+    toast('تم كتم الإشعارات');
+    render();
+    return;
+  }
+
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    state.notificationsEnabled = true;
+    localStorage.setItem('notifsEnabled', 'true');
+    try {
+      if (window.fireDB?.messaging && window.fireDB?.getToken) {
+        await window.fireDB.getToken(window.fireDB.messaging, {
+          vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI'
+        });
+      }
+    } catch (e) {}
+    // تجربة صوت قصيرة للتأكيد
+    playOrderSound();
+    toast('تم تفعيل الصوت والإشعارات — حتى بالخلفية');
+    render();
   } else {
-      const perm = await Notification.requestPermission();
-      if (perm === 'granted') {
-          state.notificationsEnabled = true; localStorage.setItem('notifsEnabled', 'true'); 
-          try { await window.fireDB.getToken(window.fireDB.messaging, { vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI' }); } catch(e) {}
-          render();
-      } else { toast('تم رفض الإشعارات'); }
+    toast('يجب السماح بالإشعارات من إعدادات المتصفح');
   }
 };
 
