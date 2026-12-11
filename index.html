@@ -2448,7 +2448,7 @@ function renderAdmin(app){
     return; 
   }
 
-  const isNotifEnabled = state.notificationsEnabled && Notification.permission === 'granted';
+  const isNotifEnabled = state.notificationsEnabled && (window.Capacitor?.isNativePlatform?.() || (typeof Notification !== 'undefined' && Notification.permission === 'granted'));
   const btnClass = isNotifEnabled ? 'btn-green' : 'btn-secondary';
   const btnIcon = isNotifEnabled ? 'fa-bell' : 'fa-bell-slash';
 
@@ -3153,16 +3153,43 @@ window.enableSoundAndNotifs = async function() {
     toast('اضغط مرة ثانية لتفعيل الصوت');
   }
 
-  if (!('Notification' in window)) {
-    toast('المتصفح لا يدعم الإشعارات');
-    return;
-  }
-
   if (state.notificationsEnabled) {
     state.notificationsEnabled = false;
     localStorage.setItem('notifsEnabled', 'false');
     toast('تم كتم الإشعارات');
     render();
+    return;
+  }
+
+  const PN = window.Capacitor?.Plugins?.PushNotifications;
+  if (PN && window.Capacitor?.isNativePlatform?.()) {
+    try {
+      let perm = await PN.checkPermissions();
+      if (perm.receive !== 'granted') perm = await PN.requestPermissions();
+      if (perm.receive !== 'granted') {
+        toast('يجب السماح بالإشعارات من إعدادات الجوال');
+        return;
+      }
+      if (!window._pnRegistered) {
+        window._pnRegistered = true;
+        PN.addListener('registration', t => saveAdminFcmToken(t.value));
+        PN.addListener('registrationError', e => console.error('PN reg error', e));
+      }
+      await PN.register();
+      state.notificationsEnabled = true;
+      localStorage.setItem('notifsEnabled', 'true');
+      playOrderSound();
+      toast('تم تفعيل الصوت والإشعارات');
+      render();
+    } catch (e) {
+      console.error('Native push error', e);
+      toast('تعذر تفعيل الإشعارات');
+    }
+    return;
+  }
+
+  if (!('Notification' in window)) {
+    toast('المتصفح لا يدعم الإشعارات');
     return;
   }
 
