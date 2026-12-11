@@ -1868,7 +1868,7 @@ function renderCart(app){
               <button type="button" class="btn-secondary btn-sm" onclick="copyShamAccount()">${getIconHtml('qr')} نسخ الحساب</button>
               <button type="button" class="btn-secondary btn-sm" onclick="copyText('${Math.round(cartTotal())}','تم نسخ المبلغ')">${getIconHtml('check')} نسخ المبلغ</button>
               <button type="button" class="btn-secondary btn-sm" onclick="copyText('${ensurePaymentReference()}','تم نسخ رقم المرجع')">${getIconHtml('my_orders')} نسخ المرجع</button>
-              <a href="shamcash://" target="_blank" class="btn-primary btn-sm" style="background:#17566b; text-decoration:none;">فتح شام كاش</a>
+              <button type="button" class="btn-primary btn-sm" style="background:#17566b;" onclick="openShamCashApp()">فتح تطبيق شام كاش</button>
           </div>
           <label style="text-align:right; margin-top:12px;">رقم عملية شام كاش
               <input type="text" name="shamcash_tx" placeholder="أدخل رقم العملية بعد التحويل...">
@@ -1941,6 +1941,23 @@ window.copyShamAccount = function() {
         navigator.clipboard.writeText(acc).then(() => toast('تم نسخ رقم الحساب!')).catch(() => toast('تعذر النسخ'));
     }
 }
+
+// فتح تطبيق شام كاش (APK) مباشرة عبر Intent على أندرويد
+window.openShamCashApp = function() {
+    // package name الرسمي: com.shmacash.shamcash
+    const intentUrl = 'intent://#Intent;package=com.shmacash.shamcash;scheme=https;S.browser_fallback_url=https%3A%2F%2Fshamcash.sy;end';
+    
+    // محاولة فتح التطبيق
+    window.location.href = intentUrl;
+    
+    // رسالة توضيحية
+    toast('جاري فتح تطبيق شام كاش...');
+    
+    // احتياطي: إذا لم ينفتح التطبيق بعد ثانيتين (مثلاً غير مثبت)
+    setTimeout(() => {
+        // يمكن للمستخدم الرجوع يدوياً. لا نفتح الموقع تلقائياً حتى لا يزعج المستخدم.
+    }, 2000);
+};
 
 window.toggleSchedule = function() {
     const isChecked = document.getElementById('is-scheduled').checked;
