@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#21130d">
 <meta name="description" content="مطعم السلطان — مشاوي ومناسف وحجز طاولات في إدلب">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="السلطان">
 <title>مطعم السلطان</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3075/3075977.png">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -446,6 +452,27 @@ input[type='radio'],input[type='checkbox']{accent-color:var(--primary)}
 .slider-dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.55);cursor:pointer;transition:width .25s ease,background .25s ease}
 .slider-dot.active{width:24px;background:#fff}
 .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.install-banner{
+  margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 18px;background:linear-gradient(135deg,var(--primary-soft),var(--gold-soft));
+  border:1px solid var(--border);
+}
+.install-banner strong{font-size:15px}
+body.mode-kitchen{padding-bottom:0}
+body.mode-kitchen #bottomnav{display:none!important}
+body.mode-kitchen #app{max-width:100%;padding:12px}
+.kitchen-app-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding:4px 2px}
+.kitchen-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.kitchen-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-sm)}
+.kitchen-card.k-new{border-color:#c2413a;box-shadow:0 0 0 2px rgba(194,65,58,.15)}
+.kitchen-card.k-prep{border-color:#b7791f}
+.kitchen-card.k-ready{border-color:#2f7d5b}
+.kitchen-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.k-status{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--bg-soft)}
+.kitchen-items{margin:8px 0;padding-inline-start:18px;font-weight:700;line-height:1.7}
+.kitchen-notes{background:var(--gold-soft);padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:700;margin-bottom:10px}
+.kitchen-card-actions{display:flex;gap:8px;margin-top:10px}
+.kitchen-card-actions button{flex:1}
 .home-card{
   min-height:142px;
   padding:22px 14px 18px;
@@ -999,14 +1026,34 @@ const WEIGHTS = [0.25, 0.5, 1, 1.5, 2];
 const WEIGHT_LABELS = ['ربع', 'نصف', 'كيلو', 'كيلو ونصف', 'كيلوين'];
 const CATEGORIES = [{id:'kilo',label:'الكيلو'},{id:'mansaf',label:'المناسف'},{id:'sandwich',label:'السندويش'},{id:'combo',label:'العروض'}];
 
+/* ===== وضع التطبيق: customer | admin | kitchen ===== */
+function detectAppMode() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get('app') || params.get('mode') || '').toLowerCase();
+  if (q === 'admin' || q === 'kitchen' || q === 'customer') return q;
+  const path = (location.pathname || '').toLowerCase();
+  if (path.endsWith('/admin.html') || path.endsWith('/admin')) return 'admin';
+  if (path.endsWith('/kitchen.html') || path.endsWith('/kitchen') || path.endsWith('/chef.html')) return 'kitchen';
+  if (location.hash === '#admin') return 'admin';
+  if (location.hash === '#kitchen') return 'kitchen';
+  return 'customer';
+}
+const APP_MODE = detectAppMode();
+document.documentElement.dataset.appMode = APP_MODE;
+document.title = APP_MODE === 'admin' ? 'إدارة — مطعم السلطان'
+  : APP_MODE === 'kitchen' ? 'المطبخ — مطعم السلطان'
+  : 'مطعم السلطان';
+
 const state = {
-  tab: 'home', cart: {}, category: 'kilo', appliedPromo: null,
+  tab: APP_MODE === 'admin' ? 'admin' : APP_MODE === 'kitchen' ? 'kitchen' : 'home',
+  cart: {}, category: 'kilo', appliedPromo: null,
   searchQuery: '', activeCurrency: localStorage.getItem('sultan_currency') || 'SYP',
-  location: null, watchId: null, adminAuthed: false,
+  location: null, watchId: null, adminAuthed: APP_MODE === 'kitchen' ? true : false,
   adminView: 'orders', adminOrders: [], chartInstance: null,
   notificationsEnabled: localStorage.getItem('notifsEnabled') === 'true',
   reservations: [],
   selectedPaymentMethod: 'cash',
+  deferredInstallPrompt: null,
   selectedTableArea: 'indoor',
   paymentReference: '',
   paymentProof: '',
@@ -1088,7 +1135,8 @@ async function initFirebaseSync(){
       notifyNewOrder(newOrders[0]);
     }
     
-    if(document.getElementById('kds-overlay').classList.contains('active')) renderKDSContent();
+    if(document.getElementById('kds-overlay')?.classList.contains('active')) renderKDSContent();
+    if (APP_MODE === 'kitchen' || state.tab === 'kitchen') renderKitchenBoard();
 
     if(state.tab === 'admin' && state.adminAuthed && (state.adminView === 'orders' || state.adminView === 'kds')){
       if(state.adminView === 'orders') renderAdminContent();
@@ -1522,37 +1570,129 @@ function paymentStatusLabel(status){
 
 
 function renderNav(){
-  let tabs = [
-    { id:'home', icon:'fa-house', label:'الرئيسية' },
-    { id:'menu', icon:'fa-utensils', label:'القائمة' },
-    { id:'cart', icon:'fa-cart-shopping', label:'السلة' },
-    { id:'my_orders', icon:'fa-clipboard-list', label:'طلباتي' },
-    { id:'reservations', icon:'fa-chair', label:'حجز طاولة' },
-    { id:'assistant', icon:'fa-comment-dots', label:'المساعد' }
-  ];
-  if(state.adminAuthed) tabs.push({ id:'admin', icon:'fa-gear', label:'الإدارة' });
+  const nav = document.getElementById('bottomnav');
+  // تطبيق المطبخ: بدون شريط تنقل سفلي
+  if (APP_MODE === 'kitchen') {
+    nav.style.display = 'none';
+    document.body.classList.add('mode-kitchen');
+    return;
+  }
+  nav.style.display = '';
+  document.body.classList.remove('mode-kitchen');
 
-  document.getElementById('bottomnav').innerHTML = tabs.map(t=>`
+  let tabs;
+  if (APP_MODE === 'admin') {
+    tabs = [
+      { id:'admin', icon:'fa-gear', label:'اللوحة' },
+      { id:'menu', icon:'fa-utensils', label:'القائمة' },
+      { id:'kitchen', icon:'fa-kitchen-set', label:'المطبخ' }
+    ];
+  } else {
+    // تطبيق الزبون فقط — بدون دخول إدارة
+    tabs = [
+      { id:'home', icon:'fa-house', label:'الرئيسية' },
+      { id:'menu', icon:'fa-utensils', label:'القائمة' },
+      { id:'cart', icon:'fa-cart-shopping', label:'السلة' },
+      { id:'my_orders', icon:'fa-clipboard-list', label:'طلباتي' },
+      { id:'reservations', icon:'fa-chair', label:'حجز طاولة' },
+      { id:'assistant', icon:'fa-comment-dots', label:'المساعد' }
+    ];
+  }
+
+  nav.innerHTML = tabs.map(t=>`
     <button class="nav-btn ${state.tab===t.id?'active':''}" onclick="go('${t.id}')">
-      ${getIconHtml(t.id, t.icon)}
+      ${getIconHtml(t.id === 'kitchen' ? 'admin' : t.id, t.icon)}
       <span>${t.label}</span>
       ${t.id==='cart'?`<span id="cart-badge" class="badge" style="display:none">0</span>`:''}
     </button>`).join('');
   const b = document.getElementById('cart-badge'); if(b){ const c = cartCount(); b.textContent = c; b.style.display = c>0 ? '' : 'none'; }
 }
 
-function go(tab){ state.tab = tab; if(tab !== 'cart' && state.watchId != null){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; } render(); }
+function go(tab){
+  // حماية: تطبيق الزبون ما يفوت على الإدارة
+  if (APP_MODE === 'customer' && (tab === 'admin' || tab === 'kitchen')) {
+    tab = 'home';
+  }
+  if (APP_MODE === 'kitchen') tab = 'kitchen';
+  if (APP_MODE === 'admin' && tab === 'kitchen') {
+    state.tab = 'kitchen';
+    if (state.watchId != null){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
+    render();
+    return;
+  }
+  state.tab = tab;
+  if(tab !== 'cart' && state.watchId != null){ navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
+  render();
+}
 
 function render(){
-  renderNav(); const app = document.getElementById('app');
-  if (state.tab === 'home') renderHome(app);
+  renderNav();
+  const app = document.getElementById('app');
+  if (APP_MODE === 'kitchen' || state.tab === 'kitchen') {
+    renderKitchenApp(app);
+  } else if (state.tab === 'home') renderHome(app);
   else if (state.tab === 'menu') renderMenu(app);
   else if (state.tab === 'cart') renderCart(app);
   else if (state.tab === 'my_orders') renderMyOrders(app);
   else if (state.tab === 'reservations') renderReservations(app);
   else if (state.tab === 'assistant') renderAssistant(app);
   else if (state.tab === 'admin') renderAdmin(app);
+  else renderHome(app);
   window.scrollTo({ top:0, behavior:'instant' });
+}
+
+function renderKitchenApp(app){
+  // شاشة الشيف: KDS كامل الشاشة
+  app.innerHTML = `
+    <div class="kitchen-app-header">
+      <div>
+        <h2 style="margin:0;font-size:22px">مطبخ السلطان</h2>
+        <small style="color:var(--text-muted);font-weight:700">الطلبات الحية · تحديث تلقائي</small>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-sm ${state.notificationsEnabled?'btn-green':'btn-secondary'}" onclick="enableSoundAndNotifs()" title="الإشعارات">
+          <i class="fa-solid ${state.notificationsEnabled?'fa-bell':'fa-bell-slash'}"></i>
+        </button>
+        <button class="btn-secondary btn-sm" onclick="location.reload()"><i class="fa-solid fa-rotate"></i></button>
+      </div>
+    </div>
+    <div id="kitchen-board" class="kitchen-board"></div>
+  `;
+  renderKitchenBoard();
+}
+
+function renderKitchenBoard(){
+  const board = document.getElementById('kitchen-board');
+  if (!board) return;
+  const orders = (state.adminOrders || []).filter(o => o.status === 'new' || o.status === 'preparing' || o.status === 'ready');
+  if (!orders.length) {
+    board.innerHTML = `<div class="card" style="text-align:center;padding:40px;font-weight:800;color:var(--text-muted)">لا توجد طلبات نشطة في المطبخ حالياً</div>`;
+    return;
+  }
+  board.innerHTML = orders.map(o => {
+    const items = (o.items || []).map(it => {
+      const w = it.weight ? ` (${it.weight}ك)` : '';
+      const q = it.qty && it.qty > 1 ? ` ×${it.qty}` : '';
+      return `<li><strong>${esc(it.name)}</strong>${w}${q}</li>`;
+    }).join('');
+    const statusBtn = o.status === 'new'
+      ? `<button class="btn-primary btn-sm" onclick="updateOrderStatus('${o.id}','preparing')">بدء التحضير</button>`
+      : o.status === 'preparing'
+        ? `<button class="btn-green btn-sm" onclick="updateOrderStatus('${o.id}','ready')">جاهز</button>`
+        : `<button class="btn-secondary btn-sm" onclick="updateOrderStatus('${o.id}','completed')">تم التسليم</button>`;
+    const statusLabel = o.status === 'new' ? 'جديد' : o.status === 'preparing' ? 'قيد التحضير' : 'جاهز';
+    const cls = o.status === 'new' ? 'k-new' : o.status === 'preparing' ? 'k-prep' : 'k-ready';
+    return `<article class="kitchen-card ${cls}">
+      <div class="kitchen-card-top">
+        <strong>#${esc(String(o.id).slice(-6))}</strong>
+        <span class="k-status">${statusLabel}</span>
+      </div>
+      <div style="font-weight:800;margin:6px 0">${esc(o.customer_name || o.name || 'زبون')} · ${esc(o.phone || '')}</div>
+      <ul class="kitchen-items">${items}</ul>
+      ${o.notes ? `<div class="kitchen-notes">ملاحظة: ${esc(o.notes)}</div>` : ''}
+      <div class="kitchen-card-actions">${statusBtn}</div>
+    </article>`;
+  }).join('');
 }
 
 window.changeSlide = function(index) {
@@ -1640,7 +1780,7 @@ function renderHome(app){
 
   app.innerHTML = `
     <section class="hero">
-      <span class="gear-icon" onclick="go('admin')" role="button" aria-label="الإدارة">${getIconHtml('gear')}</span>
+      ${APP_MODE === 'customer' ? '' : `<span class="gear-icon" onclick="go('admin')" role="button" aria-label="الإدارة">${getIconHtml('gear')}</span>`}
       <span class="currency-icon" onclick="toggleCurrency()" role="button" aria-label="تغيير العملة">${state.activeCurrency}</span>
       <span class="theme-icon" onclick="toggleTheme()" role="button" aria-label="تبديل المظهر">${getIconHtml(themeIcon)}</span>
       ${logoHtml}
@@ -1670,7 +1810,17 @@ function renderHome(app){
       <button class="home-card" onclick="go('reservations')">${getIconHtml('reservations', 'fa-chair')}<span>حجز طاولة</span><small>احجز مكانك مسبقاً</small></button>
       <button class="home-card" onclick="go('cart')">${getIconHtml('cart', 'fa-cart-shopping')}<span>السلة</span><small>راجع طلبك وأكّده</small></button>
       <button class="home-card" onclick="go('my_orders')">${getIconHtml('my_orders', 'fa-clipboard-list')}<span>طلباتي</span><small>تابع حالة طلبك</small></button>
-    </div>`;
+    </div>
+
+    ${APP_MODE === 'customer' ? `
+    <div class="install-banner card" id="install-banner">
+      <div>
+        <strong>ثبّت تطبيق السلطان</strong>
+        <small style="display:block;color:var(--text-muted);font-weight:700;margin-top:4px">على شاشتك الرئيسية — أسرع وأسهل للطلب</small>
+      </div>
+      <button class="btn-primary btn-sm" onclick="installCustomerApp()">تثبيت</button>
+    </div>` : ''}
+    `;
     
   if(bannerItems.length > 1) setTimeout(startSlider, 100);
 }
@@ -2762,6 +2912,13 @@ window.exportOrdersToCSV = function() {
 
 function checkPass(){ if(document.getElementById('pass').value === CONFIG.adminPass){ state.adminAuthed = true; render(); } else toast('كلمة مرور خاطئة'); }
 async function updateStatus(id, status){ await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status }); toast('تم التحديث'); }
+window.updateOrderStatus = async function(id, status){
+  try {
+    await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status });
+    toast(status === 'preparing' ? 'بدأ التحضير' : status === 'ready' ? 'الطلب جاهز' : 'تم');
+    if (APP_MODE === 'kitchen' || state.tab === 'kitchen') renderKitchenBoard();
+  } catch(e) { toast('خطأ في التحديث'); }
+};
 async function saveSettings(){ 
     CONFIG.whatsapp = document.getElementById('set-wa').value; 
     CONFIG.adminPass = document.getElementById('set-pass').value; 
@@ -3186,8 +3343,45 @@ function askLocalAI(msg) {
   return `أهلاً فيك! أنا مساعد مطعم السلطان. اسألني عن القائمة أو الأسعار أو الحجز. أو راسلنا واتساب: ${CONFIG.whatsapp}`;
 }
 
-window.onload = async () => { initFirebaseSync(); if(location.hash === '#admin'){ state.tab = 'admin'; } render(); };
-window.addEventListener('hashchange', () => { if(location.hash === '#admin'){ state.tab = 'admin'; render(); } });
+window.installCustomerApp = async function() {
+  if (state.deferredInstallPrompt) {
+    state.deferredInstallPrompt.prompt();
+    const choice = await state.deferredInstallPrompt.userChoice;
+    if (choice.outcome === 'accepted') toast('جاري تثبيت التطبيق...');
+    state.deferredInstallPrompt = null;
+    return;
+  }
+  // iOS / متصفحات بدون beforeinstallprompt
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS) {
+    toast('من Safari: مشاركة ← إضافة إلى الشاشة الرئيسية');
+  } else {
+    toast('من قائمة المتصفح ⋮ ← تثبيت التطبيق / إضافة إلى الشاشة الرئيسية');
+  }
+};
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  state.deferredInstallPrompt = e;
+});
+
+window.onload = async () => {
+  initFirebaseSync();
+  if (APP_MODE === 'admin') {
+    state.tab = 'admin';
+  } else if (APP_MODE === 'kitchen') {
+    state.tab = 'kitchen';
+    state.adminAuthed = true; // شاشة المطبخ مباشرة بعد فتح الرابط الخاص
+  } else if (location.hash === '#admin') {
+    state.tab = 'admin';
+  }
+  render();
+};
+window.addEventListener('hashchange', () => {
+  if (APP_MODE === 'customer') return;
+  if (location.hash === '#admin') { state.tab = 'admin'; render(); }
+  if (location.hash === '#kitchen') { state.tab = 'kitchen'; render(); }
+});
 </script>
 </body>
   </html>
