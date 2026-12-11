@@ -929,6 +929,8 @@ const DEFAULT_CONFIG = {
   locationText: 'ادلب-بنش-شرقي السيتي مول ب 100 متر',
   mapUrl: 'https://maps.google.com/?q=Idlib+Benish',
   shamCashAccount: '',
+  aiApiKey: '',           // مفتاح Groq المجاني من console.groq.com
+  aiModel: 'llama-3.3-70b-versatile',
   operations: {
     prepBaseMinutes: 20,
     deliveryMinutes: 25,
@@ -2571,6 +2573,20 @@ function renderAdminContent(){
         <p style="font-size:12px; color:var(--text-muted);">عند إدخال الرقم هنا، سيظهر للزبون خيار "الدفع عبر شام كاش" في صفحة السلة.</p>
         <button class="btn-primary" style="margin-top:16px;" onclick="saveSettings()">حفظ إعدادات شام كاش</button>
       </div>
+
+      <div class="card">
+        <h3 style="margin-top:0; color:var(--primary);"><i class="fa-solid fa-robot"></i> المساعد الذكي (Groq - مجاني)</h3>
+        <label>مفتاح API من Groq
+          <input type="password" id="set-ai-key" value="${CONFIG.aiApiKey || ''}" placeholder="gsk_xxxxxxxxxxxxxxxx">
+        </label>
+        <p style="font-size:12.5px; color:var(--text-muted); line-height:1.6;">
+          1. ادخل على <b>console.groq.com</b> وسجّل مجاناً<br>
+          2. اعمل API Key جديد<br>
+          3. الصقه هنا واحفظ<br>
+          المساعد راح يرد على الزبائن بأسئلة عن القائمة والأسعار والحجز والتوصيل.
+        </p>
+        <button class="btn-primary" style="margin-top:12px;" onclick="saveSettings()">حفظ مفتاح المساعد</button>
+      </div>
       
       <div class="card">
         <h3 style="margin-top:0">إعدادات العملات</h3>
@@ -2682,6 +2698,8 @@ async function saveSettings(){
     CONFIG.openTime = document.getElementById('set-open').value;
     CONFIG.closeTime = document.getElementById('set-close').value;
     CONFIG.shamCashAccount = document.getElementById('set-shamcash').value; 
+    const aiKeyEl = document.getElementById('set-ai-key');
+    if (aiKeyEl) CONFIG.aiApiKey = aiKeyEl.value.trim();
     CONFIG.welcomeText = document.getElementById('set-welcome').value;
     CONFIG.managerText = document.getElementById('set-manager').value;
     CONFIG.locationText = document.getElementById('set-loc-text').value;
@@ -2797,25 +2815,111 @@ window.enableSoundAndNotifs = async function() {
 function renderAssistant(app){
   app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
     <div class="chat-box" id="chat-box" style="height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px">
-      <div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">مرحباً بك! كيف أساعدك؟</div>
+      <div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">مرحباً بك في مطعم السلطان! 👋<br>اسألني عن القائمة، الأسعار، الحجز، التوصيل، أو أي شيء تريده.</div>
     </div>
     <form class="chat-input" id="chat-form" style="display:flex;gap:8px">
-      <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا..." style="flex:1;border-radius:20px;margin:0">
+      <input type="text" id="chat-input" placeholder="اكتب سؤالك هنا..." style="flex:1;border-radius:20px;margin:0">
       <button type="submit" style="width:50px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:20px"><i class="fa-solid fa-paper-plane"></i></button>
     </form>`;
-  document.getElementById('chat-form').onsubmit = (e)=>{
-    e.preventDefault(); const inp = document.getElementById('chat-input'); const txt = inp.value.trim(); if(!txt) return; inp.value = '';
-    const box = document.getElementById('chat-box'); box.innerHTML += `<div class="msg user" style="align-self:flex-end;background:var(--primary);color:#fff;padding:10px 14px;border-radius:12px;max-width:80%">${esc(txt)}</div>`;
+  
+  document.getElementById('chat-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('chat-input');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    
+    const box = document.getElementById('chat-box');
+    box.innerHTML += `<div class="msg user" style="align-self:flex-end;background:var(--primary);color:#fff;padding:10px 14px;border-radius:12px;max-width:80%">${esc(txt)}</div>`;
     box.scrollTop = box.scrollHeight;
-    setTimeout(() => { const reply = askLocalAI(txt); box.innerHTML += `<div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">${esc(reply)}</div>`; box.scrollTop = box.scrollHeight; }, 600);
+    
+    // رسالة "جاري الكتابة..."
+    const typingId = 'typing-' + Date.now();
+    box.innerHTML += `<div id="${typingId}" class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%;opacity:.7">يكتب...</div>`;
+    box.scrollTop = box.scrollHeight;
+    
+    try {
+      const reply = await askAI(txt);
+      const typingEl = document.getElementById(typingId);
+      if (typingEl) typingEl.remove();
+      box.innerHTML += `<div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">${esc(reply)}</div>`;
+    } catch (err) {
+      const typingEl = document.getElementById(typingId);
+      if (typingEl) typingEl.remove();
+      box.innerHTML += `<div class="msg assistant" style="align-self:flex-start;background:var(--surface);padding:10px 14px;border-radius:12px;max-width:80%">عذراً، حصل خطأ. جرب مرة ثانية أو تواصل معنا على واتساب.</div>`;
+    }
+    box.scrollTop = box.scrollHeight;
   };
+}
+
+async function askAI(userMsg) {
+  // إذا ما في مفتاح API نستخدم الرد المحلي
+  if (!CONFIG.aiApiKey) {
+    return askLocalAI(userMsg);
+  }
+
+  // بناء معلومات القائمة الحالية
+  const menuInfo = (CONFIG.menu || [])
+    .filter(m => m.available !== false)
+    .map(m => `- ${m.name}: ${m.price} ل.س (${m.category === 'kilo' ? 'بالكيلو' : m.category === 'mansaf' ? 'منسف' : m.category === 'sandwich' ? 'سندويش' : 'عرض'})`)
+    .join('\n');
+
+  const systemPrompt = `أنت مساعد ذكي لمطعم "السلطان" في إدلب (بنش - شرقي السيتي مول).
+رد دائماً بالعربي اللهجة السورية العامية بأسلوب ودود ومهذب وقصير.
+معلومات المطعم:
+- الموقع: ${CONFIG.locationText || 'إدلب - بنش'}
+- الواتساب: ${CONFIG.whatsapp || ''}
+- ساعات العمل: من ${CONFIG.openTime || '11:00'} إلى ${CONFIG.closeTime || '23:00'}
+- القائمة الحالية:
+${menuInfo || 'القائمة غير متوفرة حالياً'}
+
+يمكنك مساعدة الزبون في:
+- اقتراح أصناف حسب الميزانية أو عدد الأشخاص
+- شرح طريقة الطلب والحجز
+- الإجابة عن الأسعار والتوصيل
+- توجيهه لصفحة القائمة أو الحجز
+
+إذا سأل عن شيء خارج نطاق المطعم، وجهه بلطف للأسئلة المتعلقة بالمطعم فقط.`;
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${CONFIG.aiApiKey}`
+      },
+      body: JSON.stringify({
+        model: CONFIG.aiModel || 'llama-3.3-70b-versatile',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userMsg }
+        ],
+        temperature: 0.7,
+        max_tokens: 400
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      console.error('Groq error:', errText);
+      return askLocalAI(userMsg);
+    }
+
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content?.trim() || askLocalAI(userMsg);
+  } catch (e) {
+    console.error(e);
+    return askLocalAI(userMsg);
+  }
 }
 
 function askLocalAI(msg) {
   const m = msg.toLowerCase();
-  if (m.includes('موقع') || m.includes('gps')) return "تأكد من تفعيل GPS واضغط 'تحديد موقعي' في السلة.";
-  if (m.includes('تأخير')) return `راسلنا على الواتساب ${CONFIG.whatsapp}.`;
-  return "أهلاً بك! يمكنك سؤالي عن: اقتراح وجبات، أو مشاكل الموقع.";
+  if (m.includes('موقع') || m.includes('gps') || m.includes('وين')) return `موقعنا: ${CONFIG.locationText || 'إدلب - بنش'}. تقدر تضغط على زر "موقع المطعم" بالرئيسية.`;
+  if (m.includes('تأخير') || m.includes('وقت')) return `وقت التحضير تقريباً 20-30 دقيقة + التوصيل. لأي استفسار راسلنا واتساب: ${CONFIG.whatsapp}`;
+  if (m.includes('سعر') || m.includes('كم') || m.includes('قائمة')) return 'تقدر تشوف القائمة كاملة من زر "القائمة" تحت. عندنا مشاوي بالكيلو ومناسف وسندويشات.';
+  if (m.includes('حجز') || m.includes('طاولة')) return 'تقدر تحجز طاولة من قسم "حجز طاولة" بكل سهولة.';
+  return `أهلاً فيك! أنا مساعد مطعم السلطان. اسألني عن القائمة أو الأسعار أو الحجز. أو راسلنا واتساب: ${CONFIG.whatsapp}`;
 }
 
 window.onload = async () => { initFirebaseSync(); if(location.hash === '#admin'){ state.tab = 'admin'; } render(); };
