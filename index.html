@@ -930,7 +930,7 @@ const DEFAULT_CONFIG = {
   mapUrl: 'https://maps.google.com/?q=Idlib+Benish',
   shamCashAccount: '',
   aiApiKey: '',           // مفتاح Groq المجاني من console.groq.com
-  aiModel: 'llama-3.3-70b-versatile',
+  aiModel: 'openai/gpt-oss-20b',  // نموذج مجاني وسريع على Groq
   operations: {
     prepBaseMinutes: 20,
     deliveryMinutes: 25,
@@ -948,19 +948,19 @@ const DEFAULT_CONFIG = {
   sliderImages: [null, null, null],
   icons: { home: null, menu: null, cart: null, my_orders: null, assistant: null, reservations: null },
   menu: [
-    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'', available: true },
-    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'', available: true },
-    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'', available: true },
-    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'', available: true },
-    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'', available: true },
-    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'', available: true },
-    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'', available: true },
-    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'', available: true },
-    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'', available: true },
-    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'', available: true },
-    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'', available: true },
-    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'', available: true },
-    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'', available: true }
+    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1544025162-d766902238da?w=600&q=80', available: true },
+    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=600&q=80', available: true },
+    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600&q=80', available: true },
+    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80', available: true },
+    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&q=80', available: true },
+    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=600&q=80', available: true },
+    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&q=80', available: true },
+    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&q=80', available: true },
+    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1529042410759-befb1204b468?w=600&q=80', available: true },
+    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80', available: true },
+    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600&q=80', available: true },
+    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80', available: true },
+    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'https://images.unsplash.com/photo-1599487488170-440de73016f4?w=600&q=80', available: true }
   ]
 };
 
@@ -1275,7 +1275,14 @@ function normalizeConfig(cfg) {
     if (item.servings === undefined) item.servings = '';
     if (item.prepMinutes === undefined) item.prepMinutes = '';
     if (item.calories === undefined) item.calories = '';
+    // إذا ما في صورة حقيقية، نستخدم الصورة الافتراضية من DEFAULT_CONFIG
+    if (!item.image) {
+      const def = DEFAULT_CONFIG.menu.find(m => m.id === item.id);
+      if (def && def.image) item.image = def.image;
+    }
   });
+  if (!merged.aiApiKey) merged.aiApiKey = '';
+  if (!merged.aiModel) merged.aiModel = 'openai/gpt-oss-20b';
   return merged;
 }
 
@@ -1524,7 +1531,8 @@ window.changeSlide = function(index) {
     const track = document.getElementById('slider-track');
     const dots = document.querySelectorAll('.slider-dot');
     if(!track) return;
-    track.style.transform = `translateX(${index * 100}%)`;
+    // في RTL نستخدم قيمة سالبة عشان السلايدر يتحرك بالاتجاه الصحيح
+    track.style.transform = `translateX(${-index * 100}%)`;
     dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
 }
 let sliderInterval;
@@ -1548,18 +1556,18 @@ function renderHome(app){
   const isDark = document.body.classList.contains('dark-mode');
   const themeIcon = isDark ? 'sun' : 'moon';
   
+  // بنرات متحركة افتراضية بصور حقيقية للمشاوي والمناسف
+  const defaultBanners = [
+    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=900&q=80',
+    'https://images.unsplash.com/photo-1544025162-d766902238da?w=900&q=80',
+    'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=900&q=80',
+    'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=900&q=80'
+  ];
   const validImages = (CONFIG.sliderImages || []).filter(img => img);
-  let sliderHtml = '';
-  if(validImages.length > 0) {
-      const slides = validImages.map((img, i) => `<div class="slider-slide"><img src="${img}"></div>`).join('');
-      const dots = validImages.map((_, i) => `<div class="slider-dot ${i===0?'active':''}" onclick="changeSlide(${i})"></div>`).join('');
-      sliderHtml = `<div class="slider-container active"><div class="slider-track" id="slider-track">${slides}</div><div class="slider-dots">${dots}</div></div>`;
-  } else {
-      sliderHtml = `<button class="promo-visual" onclick="go('menu')">
-        <span class="promo-visual-copy"><small>من قلب الفحم إلى مائدتكم</small><strong>مشاوي ومناسف تليق بالسلطان</strong><span>اختر صنفك المفضل واطلبه بخطوات بسيطة من جوالك.</span></span>
-        <span class="promo-visual-art">${foodSvg('mansaf-meat')}</span>
-      </button>`;
-  }
+  const bannerImages = validImages.length > 0 ? validImages : defaultBanners;
+  const slides = bannerImages.map((img, i) => `<div class="slider-slide"><img src="${img}" alt="عرض ${i+1}" loading="lazy"></div>`).join('');
+  const dots = bannerImages.map((_, i) => `<div class="slider-dot ${i===0?'active':''}" onclick="changeSlide(${i})"></div>`).join('');
+  const sliderHtml = `<div class="slider-container active"><div class="slider-track" id="slider-track">${slides}</div><div class="slider-dots">${dots}</div></div>`;
 
   const marqueesHtml = `
     <div class="marquee-container welcome">
@@ -1627,7 +1635,7 @@ function renderHome(app){
       <button class="home-card" onclick="go('my_orders')">${getIconHtml('my_orders', 'fa-clipboard-list')}<span>طلباتي</span><small>تابع حالة طلبك</small></button>
     </div>`;
     
-  if(validImages.length > 1) setTimeout(startSlider, 100);
+  if(bannerImages.length > 1) setTimeout(startSlider, 100);
 }
 
 // 🟢 صفحة الحجز وتتبع حالة الحجز للزبون
@@ -2889,7 +2897,7 @@ ${menuInfo || 'القائمة غير متوفرة حالياً'}
         'Authorization': `Bearer ${CONFIG.aiApiKey}`
       },
       body: JSON.stringify({
-        model: CONFIG.aiModel || 'llama-3.3-70b-versatile',
+        model: CONFIG.aiModel || 'openai/gpt-oss-20b',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userMsg }
