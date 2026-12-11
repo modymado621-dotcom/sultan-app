@@ -2953,8 +2953,38 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+async function registerMessagingServiceWorker() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const swUrl = new URL('firebase-messaging-sw.js', window.location.href).href;
+    const scope = new URL('./', window.location.href).href;
+    const reg = await navigator.serviceWorker.register(swUrl, { scope });
+    await navigator.serviceWorker.ready;
+    return reg;
+  } catch (e) {
+    console.error('SW register failed', e);
+    return null;
+  }
+}
+
+async function saveAdminFcmToken(token) {
+  if (!token || !window.fireDB) return;
+  try {
+    const { db, doc, setDoc, getDoc } = window.fireDB;
+    const ref = doc(db, 'settings', 'adminTokens');
+    const snap = await getDoc(ref);
+    const tokens = (snap.exists() && Array.isArray(snap.data().tokens)) ? snap.data().tokens.slice() : [];
+    if (!tokens.includes(token)) {
+      tokens.push(token);
+      await setDoc(ref, { tokens, updatedAt: Date.now() }, { merge: true });
+    }
+    localStorage.setItem('sultan_fcm_token', token);
+  } catch (e) {
+    console.error('save token', e);
+  }
+}
+
 window.enableSoundAndNotifs = async function() {
-  // فتح قفل الصوت بتفاعل المستخدم (ضروري للمتصفحات)
   try {
     const audio = ensureOrderAudio();
     audio.volume = 0.05;
@@ -2983,21 +3013,39 @@ window.enableSoundAndNotifs = async function() {
   if (perm === 'granted') {
     state.notificationsEnabled = true;
     localStorage.setItem('notifsEnabled', 'true');
+
     try {
+      const reg = await registerMessagingServiceWorker();
       if (window.fireDB?.messaging && window.fireDB?.getToken) {
-        await window.fireDB.getToken(window.fireDB.messaging, {
-          vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI'
+        const token = await window.fireDB.getToken(window.fireDB.messaging, {
+          vapidKey: 'BMOJU8nM9gpTSVl-Oao_5kcRMoOy5lycvOKx7TMBp_cqETaXoDSg-sQv1STtGQkEH0s5LDuKh99fa08gsnEKGjI',
+          serviceWorkerRegistration: reg || undefined
         });
+        if (token) await saveAdminFcmToken(token);
       }
-    } catch (e) {}
-    // تجربة صوت قصيرة للتأكيد
+    } catch (e) {
+      console.error('FCM token error', e);
+    }
+
     playOrderSound();
-    toast('تم تفعيل الصوت والإشعارات — حتى بالخلفية');
+    try {
+      new Notification('تم التفعيل ✓', {
+        body: 'إشعارات مطعم السلطان جاهزة',
+        tag: 'sultan-test',
+        silent: false
+      });
+    } catch (e) {}
+
+    toast('تم تفعيل الصوت والإشعارات');
     render();
   } else {
-    toast('يجب السماح بالإشعارات من إعدادات المتصفح');
+    toast('يجب السماح بالإشعارات من إعدادات المتصفح/الجوال');
   }
 };
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { registerMessagingServiceWorker().catch(() => {}); });
+}
 
 function renderAssistant(app){
   app.innerHTML = `<h2 class="page-title">المساعد الذكي</h2>
