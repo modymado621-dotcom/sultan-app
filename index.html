@@ -933,7 +933,7 @@ const DEFAULT_CONFIG = {
   mapUrl: 'https://maps.google.com/?q=Idlib+Benish',
   shamCashAccount: '',
   aiApiKey: '',           // مفتاح Groq المجاني من console.groq.com
-  aiModel: 'llama-3.1-8b-instant',  // نموذج مجاني وسريع على Groq
+  aiModel: 'openai/gpt-oss-20b',  // نموذج مجاني حالياً على Groq (ديسمبر 2026)
   operations: {
     prepBaseMinutes: 20,
     deliveryMinutes: 25,
@@ -951,19 +951,19 @@ const DEFAULT_CONFIG = {
   sliderImages: [null, null, null],
   icons: { home: null, menu: null, cart: null, my_orders: null, assistant: null, reservations: null },
   menu: [
-    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1544025162-d766902238da?w=600&q=80', available: true },
-    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=600&q=80', available: true },
-    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600&q=80', available: true },
-    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80', available: true },
-    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&q=80', available: true },
-    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=600&q=80', available: true },
-    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&q=80', available: true },
-    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&q=80', available: true },
-    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1529042410759-befb1204b468?w=600&q=80', available: true },
-    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80', available: true },
-    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600&q=80', available: true },
-    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80', available: true },
-    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'https://images.unsplash.com/photo-1599487488170-440de73016f4?w=600&q=80', available: true }
+    { id:'k_shqaf', name:'شقف خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1544025162-d766902238da?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'k_kabab', name:'كباب خاروف', category:'kilo', price:1300, image:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'k_farrouj', name:'كباب فروج', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'k_shish', name:'شيش طاووق', category:'kilo', price:1350, image:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'k_jenah', name:'جناح', category:'kilo', price:1000, image:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'m_farrouj', name:'منسف فروج (4 أشخاص)', category:'mansaf', price:11500, image:'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'m_lahmeh', name:'منسف لحمة (4 أشخاص)', category:'mansaf', price:45000, image:'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'s_shqaf', name:'شقف خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'s_kabab', name:'كباب خاروف', category:'sandwich', price:550, image:'https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'s_shish', name:'شيش طاووق', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'s_kabab_f', name:'كباب فروج', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'s_soda', name:'سودا', category:'sandwich', price:270, image:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80', available: true },
+    { id:'s_fashafesh', name:'فشافش', category:'sandwich', price:220, image:'https://images.unsplash.com/photo-1599487488170-440de73016f4?auto=format&fit=crop&w=600&q=80', available: true }
   ]
 };
 
@@ -1290,7 +1290,7 @@ function normalizeConfig(cfg) {
     merged.logo = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=200&q=80';
   }
   if (!merged.aiApiKey) merged.aiApiKey = '';
-  if (!merged.aiModel) merged.aiModel = 'llama-3.1-8b-instant';
+  if (!merged.aiModel) merged.aiModel = 'openai/gpt-oss-20b';
   return merged;
 }
 
@@ -1652,7 +1652,7 @@ function renderHome(app){
       <button class="home-card" onclick="go('my_orders')">${getIconHtml('my_orders', 'fa-clipboard-list')}<span>طلباتي</span><small>تابع حالة طلبك</small></button>
     </div>`;
     
-  if(bannerImages.length > 1) setTimeout(startSlider, 100);
+  if(bannerItems.length > 1) setTimeout(startSlider, 100);
 }
 
 // 🟢 صفحة الحجز وتتبع حالة الحجز للزبون
@@ -2907,12 +2907,12 @@ ${menuInfo || 'القائمة غير متوفرة حالياً'}
 إذا سأل عن شيء خارج نطاق المطعم، وجهه بلطف للأسئلة المتعلقة بالمطعم فقط.
 جاوب على السؤال مباشرة ولا تكرر نفس الجملة الثابتة.`;
 
-  // نماذج مجانية شائعة على Groq (نجرب بالترتيب إذا فشل واحد)
+  // نماذج مجانية حالياً على خطة Groq Free (ديسمبر 2026)
   const modelsToTry = [
-    CONFIG.aiModel || 'llama-3.1-8b-instant',
-    'llama-3.1-8b-instant',
-    'llama-3.3-70b-versatile',
-    'gemma2-9b-it'
+    CONFIG.aiModel || 'openai/gpt-oss-20b',
+    'openai/gpt-oss-20b',
+    'openai/gpt-oss-120b',
+    'qwen/qwen3.8-27b'
   ];
   // إزالة التكرار
   const uniqueModels = [...new Set(modelsToTry)];
