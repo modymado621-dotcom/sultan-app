@@ -141,11 +141,9 @@ label { font-size: 14px; font-weight: 700; color: var(--text-muted); display: bl
 .kds-items { font-size: 22px; line-height: 1.6; margin-bottom: 20px; font-weight: 700; }
 .kds-btn { background: #22c55e; color: #fff; border: none; padding: 15px; font-size: 20px; font-weight: bold; border-radius: 8px; width: 100%; cursor: pointer; }
 
-/* 🟢 تنسيقات الحجز والجدولة */
 .schedule-box { background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px; }
 .res-card { border-right: 4px solid #8b5cf6; }
 
-/* 🟢 تنسيقات بطاقة شام كاش */
 .shamcash-box { background: #eff6ff; border: 2px dashed #3b82f6; border-radius: var(--radius); padding: 16px; margin-bottom: 16px; text-align: center; }
 body.dark-mode .shamcash-box { background: #1e293b; border-color: #3b82f6; }
 .shamcash-box .account-number { font-size: 22px; font-weight: 800; color: #1e40af; letter-spacing: 1px; margin: 8px 0; }
@@ -203,7 +201,7 @@ const DEFAULT_CONFIG = {
   managerText: 'بادارة صالح صطيفي ابو حيدر',
   locationText: 'ادلب-بنش-شرقي السيتي مول ب 100 متر',
   mapUrl: 'https://maps.google.com/?q=Idlib+Benish',
-  shamCashAccount: '', // 🟢 حساب شام كاش (يتم إدخاله من الإعدادات)
+  shamCashAccount: '',
   exchangeRates: { USD: 15000, TRY: 500 },
   promos: [{ code: 'SULTAN10', discount: 10 }],
   logo: null,
@@ -240,6 +238,7 @@ const savedTheme = localStorage.getItem('sultan_theme');
 if (savedTheme === 'dark') document.body.classList.add('dark-mode');
 
 let MY_ORDERS = JSON.parse(localStorage.getItem('sultan_my_orders')) || [];
+let MY_RESERVATIONS = JSON.parse(localStorage.getItem('sultan_my_reservations')) || [];
 let SAVED_CUSTOMER = JSON.parse(localStorage.getItem('sultan_customer') || '{}'); 
 
 const WEIGHTS = [0.25, 0.5, 1, 1.5, 2];
@@ -253,7 +252,7 @@ const state = {
   adminView: 'orders', adminOrders: [], chartInstance: null,
   notificationsEnabled: localStorage.getItem('notifsEnabled') === 'true',
   reservations: [],
-  selectedPaymentMethod: 'cash' // 🟢 طريقة الدفع الافتراضية
+  selectedPaymentMethod: 'cash'
 };
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -344,10 +343,14 @@ async function initFirebaseSync(){
     if(state.tab === 'my_orders') renderMyOrders(document.getElementById('app'));
   });
 
+  // 🟢 مراقبة الحجوزات وتحديث واجهة الزبون والأدمن
   onSnapshot(collection(db, "reservations"), (snap) => {
     state.reservations = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
     if(state.tab === 'admin' && state.adminAuthed && state.adminView === 'reservations') {
         renderAdminContent();
+    }
+    if(state.tab === 'reservations') {
+        renderMyReservationsList();
     }
   });
 }
@@ -469,6 +472,7 @@ function renderHome(app){
   if(validImages.length > 1) setTimeout(startSlider, 100);
 }
 
+// 🟢 صفحة الحجز وتتبع حالة الحجز للزبون
 function renderReservations(app){
     const today = new Date().toISOString().split('T')[0];
     const savedName = SAVED_CUSTOMER.name || '';
@@ -498,7 +502,10 @@ function renderReservations(app){
             <label>ملاحظات (اختياري) <textarea name="notes" rows="2" placeholder="مثال: طاولة في الخارج، مناسبة عائلية..."></textarea></label>
             <button type="submit" class="btn-primary" style="margin-top:10px;"><i class="fa-solid fa-check"></i> تأكيد الحجز</button>
         </form>
-    </div>`;
+    </div>
+    <div id="my-res-container"></div>`;
+
+    renderMyReservationsList();
 
     document.getElementById('res-form').onsubmit = async (e) => {
         e.preventDefault();
@@ -514,14 +521,50 @@ function renderReservations(app){
         };
 
         try {
-            await window.fireDB.addDoc(window.fireDB.collection(window.fireDB.db, "reservations"), payload);
+            const docRef = await window.fireDB.addDoc(window.fireDB.collection(window.fireDB.db, "reservations"), payload);
+            
+            // حفظ رقم الحجز في ذاكرة الجوال
+            MY_RESERVATIONS.push(docRef.id);
+            localStorage.setItem('sultan_my_reservations', JSON.stringify(MY_RESERVATIONS));
+            
             localStorage.setItem('sultan_customer', JSON.stringify({ name: payload.name, phone: payload.phone }));
             SAVED_CUSTOMER = { name: payload.name, phone: payload.phone };
             
             toast('تم إرسال طلب الحجز بنجاح!');
-            setTimeout(() => go('home'), 2000);
+            e.target.reset();
+            renderMyReservationsList(); // تحديث القائمة فوراً
         } catch(err) { toast('حدث خطأ'); } finally { btn.disabled = false; btn.innerHTML = oldText; }
     };
+}
+
+// 🟢 دالة عرض حجوزات الزبون وتحديثها تلقائياً
+function renderMyReservationsList() {
+    const container = document.getElementById('my-res-container');
+    if(!container) return;
+
+    const myRes = state.reservations.filter(r => MY_RESERVATIONS.includes(r.id));
+    
+    if(myRes.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+
+    container.innerHTML = `<h3 style="margin-top:24px; margin-bottom:12px;">حالة حجوزاتي</h3>
+    ${myRes.map(r => {
+        let statusBadge = '';
+        if(r.status === 'pending') statusBadge = '<span style="background:var(--warning); color:#fff; padding:4px 8px; border-radius:8px; font-size:12px; font-weight:700;">قيد المراجعة ⏳</span>';
+        else if(r.status === 'confirmed') statusBadge = '<span style="background:var(--success); color:#fff; padding:4px 8px; border-radius:8px; font-size:12px; font-weight:700;">تمت الموافقة ✅</span>';
+        else if(r.status === 'rejected') statusBadge = '<span style="background:var(--danger); color:#fff; padding:4px 8px; border-radius:8px; font-size:12px; font-weight:700;">مرفوض ❌</span>';
+
+        return `<div class="card" style="margin-bottom:8px; border-right:4px solid ${r.status === 'confirmed' ? 'var(--success)' : r.status === 'rejected' ? 'var(--danger)' : 'var(--warning)'};">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <b>${r.date} - الساعة ${r.time}</b>
+                ${statusBadge}
+            </div>
+            <p style="margin:0; font-size:14px;"><i class="fa-solid fa-users"></i> ${r.guests} أشخاص</p>
+            ${r.status === 'rejected' && r.rejectReason ? `<p style="margin:8px 0 0; font-size:13px; color:var(--danger); background:rgba(239, 68, 68, 0.1); padding:8px; border-radius:8px;"><b>سبب الرفض:</b> ${esc(r.rejectReason)}</p>` : ''}
+        </div>`;
+    }).join('')}`;
 }
 
 function renderMenu(app){
@@ -579,7 +622,6 @@ function addToCart(id, w){
   renderNav(); toast('تمت الإضافة');
 }
 
-// 🟢 صفحة السلة المحدثة (مع خيارات الدفع)
 function renderCart(app){
   const items = cartEntries();
   if(items.length === 0){ app.innerHTML = `<h2 class="page-title">السلة</h2><div class="card" style="text-align:center;padding:40px"><i class="fa-solid fa-cart-arrow-down" style="font-size:48px;color:var(--border);margin-bottom:16px"></i><p>سلتك فارغة</p><button class="btn-primary" onclick="go('menu')">تصفح القائمة</button></div>`; return; }
@@ -601,7 +643,6 @@ function renderCart(app){
   const savedPhone = SAVED_CUSTOMER.phone || '';
   const savedAddress = SAVED_CUSTOMER.address || '';
 
-  // 🟢 بناء خيارات الدفع
   let paymentOptionsHtml = '';
   if (CONFIG.shamCashAccount) {
       paymentOptionsHtml = `
@@ -673,7 +714,6 @@ function renderCart(app){
     document.getElementById('sched-date').value = new Date().toISOString().split('T')[0];
 }
 
-// 🟢 دوال مساعدة للدفع
 window.selectPayment = function(method) {
     state.selectedPaymentMethod = method;
     document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
@@ -736,8 +776,8 @@ async function submitOrder(e, method){
     total: rawTotal, promo: state.appliedPromo ? state.appliedPromo.code : null, status: 'new', createdAt: Date.now(),
     rating: 0, review: '', currency: state.activeCurrency,
     scheduledTime: scheduledTime,
-    paymentMethod: paymentMethod, // 🟢 حفظ طريقة الدفع
-    shamCashTx: shamTx // 🟢 حفظ رقم عملية شام كاش
+    paymentMethod: paymentMethod,
+    shamCashTx: shamTx
   };
 
   try {
@@ -997,13 +1037,21 @@ function renderAdminContent(){
     }).join('');
     c.innerHTML = html;
   } 
+  // 🟢 إدارة الحجوزات (مع زر الرفض)
   else if (state.adminView === 'reservations') {
       if(state.reservations.length === 0) { c.innerHTML = '<div class="card">لا توجد حجوزات جديدة.</div>'; return; }
       
       c.innerHTML = state.reservations.map(r => {
           const isPending = r.status === 'pending';
-          const statusHtml = isPending ? '<span style="color:var(--warning); font-weight:bold;">قيد الانتظار</span>' : '<span style="color:var(--success); font-weight:bold;">مؤكد</span>';
-          return `<div class="card res-card">
+          const isConfirmed = r.status === 'confirmed';
+          const isRejected = r.status === 'rejected';
+          
+          let statusHtml = '';
+          if (isPending) statusHtml = '<span style="color:var(--warning); font-weight:bold;">قيد الانتظار</span>';
+          else if (isConfirmed) statusHtml = '<span style="color:var(--success); font-weight:bold;">مؤكد ✅</span>';
+          else if (isRejected) statusHtml = '<span style="color:var(--danger); font-weight:bold;">مرفوض ❌</span>';
+
+          return `<div class="card res-card" style="border-right-color: ${isConfirmed ? 'var(--success)' : isRejected ? 'var(--danger)' : '#8b5cf6'};">
               <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
                   <b>${esc(r.name)}</b>
                   ${statusHtml}
@@ -1012,7 +1060,15 @@ function renderAdminContent(){
               <p style="margin:0 0 4px; font-size:14px;"><i class="fa-solid fa-calendar"></i> ${r.date} - <i class="fa-solid fa-clock"></i> ${r.time}</p>
               <p style="margin:0 0 4px; font-size:14px;"><i class="fa-solid fa-users"></i> ${r.guests} أشخاص</p>
               ${r.notes ? `<p style="margin:8px 0 0; font-size:13px; color:var(--text-muted); background:var(--bg); padding:8px; border-radius:8px;">📝 ${esc(r.notes)}</p>` : ''}
-              ${isPending ? `<button class="btn-primary btn-sm" style="margin-top:12px; width:100%;" onclick="confirmReservation('${r.id}')"><i class="fa-solid fa-check"></i> تأكيد الحجز</button>` : ''}
+              
+              ${isRejected && r.rejectReason ? `<p style="margin:8px 0 0; font-size:13px; color:var(--danger); background:rgba(239, 68, 68, 0.1); padding:8px; border-radius:8px;"><b>سبب الرفض:</b> ${esc(r.rejectReason)}</p>` : ''}
+
+              ${isPending ? `
+                  <div style="display:flex; gap:8px; margin-top:12px;">
+                      <button class="btn-primary btn-sm" style="flex:1;" onclick="confirmReservation('${r.id}')"><i class="fa-solid fa-check"></i> تأكيد</button>
+                      <button class="btn-secondary btn-sm" style="flex:1; color:var(--danger); border-color:var(--danger);" onclick="rejectReservation('${r.id}')"><i class="fa-solid fa-xmark"></i> رفض</button>
+                  </div>
+              ` : ''}
           </div>`;
       }).join('');
   }
@@ -1132,7 +1188,6 @@ function renderAdminContent(){
         <button class="btn-primary" style="margin-top:16px;" onclick="saveSettings()">حفظ الإعدادات</button>
       </div>
 
-      <!-- 🟢 إعدادات شام كاش -->
       <div class="card">
         <h3 style="margin-top:0; color:#1e40af;"><i class="fa-solid fa-mobile-screen-button"></i> إعدادات شام كاش</h3>
         <label>رقم حساب شام كاش (للاستلام) <input type="text" id="set-shamcash" value="${CONFIG.shamCashAccount || ''}" placeholder="أدخل رقم محفظة شام كاش هنا"></label>
@@ -1175,10 +1230,26 @@ function renderAdminContent(){
   }
 }
 
+// 🟢 تأكيد الحجز
 window.confirmReservation = async function(id) {
     try {
         await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "reservations", id), { status: 'confirmed' });
         toast('تم تأكيد الحجز');
+    } catch(e) { toast('حدث خطأ'); }
+}
+
+// 🟢 رفض الحجز مع ذكر السبب
+window.rejectReservation = async function(id) {
+    const reason = prompt('الرجاء إدخال سبب الرفض (مثال: الطاولة محجوزة لشخص آخر):');
+    if (reason === null) return; // إذا ضغط إلغاء
+    if (!reason.trim()) return toast('يجب إدخال سبب الرفض');
+    
+    try {
+        await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "reservations", id), { 
+            status: 'rejected', 
+            rejectReason: reason.trim() 
+        });
+        toast('تم رفض الحجز وإبلاغ الزبون');
     } catch(e) { toast('حدث خطأ'); }
 }
 
@@ -1222,7 +1293,7 @@ async function saveSettings(){
     CONFIG.adminPass = document.getElementById('set-pass').value; 
     CONFIG.openTime = document.getElementById('set-open').value;
     CONFIG.closeTime = document.getElementById('set-close').value;
-    CONFIG.shamCashAccount = document.getElementById('set-shamcash').value; // 🟢 حفظ حساب شام كاش
+    CONFIG.shamCashAccount = document.getElementById('set-shamcash').value; 
     CONFIG.welcomeText = document.getElementById('set-welcome').value;
     CONFIG.managerText = document.getElementById('set-manager').value;
     CONFIG.locationText = document.getElementById('set-loc-text').value;
