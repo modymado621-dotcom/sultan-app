@@ -3458,57 +3458,86 @@ window.addEventListener('hashchange', () => {
 </script>
 
 
-<style id="sultan-hide-netlify">
+
+<style id="sultan-badge-shield">
+  a[href*="netlify"],
   a[href*="netlify.com"],
+  a[href*="netlify.app"],
   div[class*="netlify"],
-  iframe[src*="netlify.com"] {
+  div[id*="netlify"],
+  iframe[src*="netlify"] {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
-  nav, [class*="bottom-nav"], [class*="BottomNav"], [class*="tab-bar"], [class*="TabBar"] {
-    margin-bottom: 18px !important;
+  body > div:last-child,
+  body > a:last-child,
+  body > iframe:last-child {
+    max-height: 0 !important;
+  }
+  nav,
+  footer,
+  [class*="bottom-nav"],
+  [class*="bottom_nav"],
+  [class*="BottomNav"],
+  [class*="nav-bar"],
+  [class*="navbar"],
+  [class*="tab-bar"],
+  [class*="TabBar"] {
+    transform: translateY(-54px) !important;
+    z-index: 999999 !important;
   }
 </style>
-<script id="sultan-netlify-cleaner">
+<script id="sultan-badge-hunter">
 (function () {
-  function cleanNode(root) {
+  function killBadgeInRoot(root) {
     if (!root || !root.querySelectorAll) return;
-    root.querySelectorAll('*').forEach(function (el) {
+    var nodes = root.querySelectorAll('*');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
       if (el.shadowRoot) {
-        cleanNode(el.shadowRoot);
+        killBadgeInRoot(el.shadowRoot);
       }
-      var tag = el.tagName ? el.tagName.toLowerCase() : '';
-      if (tag === 'a' || tag === 'div' || tag === 'span' || tag === 'iframe' || tag === 'button') {
+      try {
+        var cs = window.getComputedStyle(el);
+        var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
         var href = (el.getAttribute && el.getAttribute('href')) || '';
         var src = (el.getAttribute && el.getAttribute('src')) || '';
-        var txt = (el.textContent || '').trim();
-        var hit = (txt.indexOf('Powered by Netlify') !== -1 && txt.length < 80) ||
-                  href.indexOf('netlify.com') !== -1 ||
-                  src.indexOf('netlify.com') !== -1;
-        if (hit) {
-          var host = el.getRootNode && el.getRootNode().host;
-          var target = host || el;
-          target.style.setProperty('display', 'none', 'important');
-          target.style.setProperty('visibility', 'hidden', 'important');
-          target.style.setProperty('pointer-events', 'none', 'important');
-          if (target.parentNode) {
-            try { target.parentNode.removeChild(target); } catch (e) {}
+        var isNearBottom = rect && rect.bottom >= (window.innerHeight - 110) && rect.height > 0 && rect.height < 120;
+        var isNetlifyRef = txt.indexOf('Netlify') !== -1 || href.indexOf('netlify') !== -1 || src.indexOf('netlify') !== -1;
+
+        if (isNetlifyRef && txt.length < 120) {
+          var host = (el.getRootNode && el.getRootNode().host) ? el.getRootNode().host : el;
+          host.style.setProperty('display', 'none', 'important');
+          host.style.setProperty('visibility', 'hidden', 'important');
+          host.style.setProperty('opacity', '0', 'important');
+          host.style.setProperty('pointer-events', 'none', 'important');
+          if (host.parentNode) {
+            try { host.parentNode.removeChild(host); } catch (e) {}
+          }
+        } else if (cs && cs.position === 'fixed' && isNearBottom && el.id !== 'sultan-safe-bottom-spacer') {
+          var hasAppNav = el.querySelector && (el.querySelector('a') || el.querySelector('button') || el.innerText.indexOf('طلباتي') !== -1 || el.innerText.indexOf('الرئيسية') !== -1);
+          if (hasAppNav) {
+            el.style.setProperty('bottom', '56px', 'important');
+            el.style.setProperty('z-index', '2147483647', 'important');
           }
         }
-      }
-    });
+      } catch (err) {}
+    }
   }
-  function runClean() {
-    cleanNode(document);
+
+  function sweep() {
+    killBadgeInRoot(document);
   }
-  runClean();
-  var obs = new MutationObserver(runClean);
-  obs.observe(document.documentElement || document.body, { childList: true, subtree: true });
-  [300, 800, 1500, 3000, 5000].forEach(function (ms) {
-    setTimeout(runClean, ms);
-  });
+
+  sweep();
+  var mo = new MutationObserver(sweep);
+  mo.observe(document.documentElement || document.body, { childList: true, subtree: true, attributes: true });
+  setInterval(sweep, 1000);
 })();
 </script>
 
