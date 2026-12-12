@@ -2417,7 +2417,19 @@ window.printInvoice = async function(orderId) {
         </div></div>`;
     const printArea = document.getElementById('print-area'); printArea.innerHTML = html; printArea.style.display = 'block';
     document.getElementById('app').style.display = 'none'; document.getElementById('bottomnav').style.display = 'none';
-    setTimeout(() => { window.print(); setTimeout(() => { printArea.style.display = 'none'; document.getElementById('app').style.display = 'block'; document.getElementById('bottomnav').style.display = 'grid'; }, 500); }, 300);
+    window.closePrintView = function() {
+      const pa = document.getElementById('print-area');
+      if (pa) { pa.style.display = 'none'; pa.innerHTML = ''; }
+      const appEl = document.getElementById('app');
+      if (appEl) appEl.style.display = 'block';
+      const navEl = document.getElementById('bottomnav');
+      if (navEl) navEl.style.display = 'grid';
+    };
+    const closeBar = document.createElement('div');
+    closeBar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#2b1810;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;';
+    closeBar.innerHTML = '<span style="font-size:13px;">معاينة الفاتورة للطباعة</span><div style="display:flex;gap:8px;"><button type="button" onclick="window.print()" style="background:#d4af37;color:#1b0f0a;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;">طباعة</button><button type="button" onclick="window.closePrintView()" style="background:#fff;color:#2b1810;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;">إغلاق</button></div>';
+    printArea.prepend(closeBar);
+    setTimeout(() => { try { window.print(); } catch(e) {} }, 300);
   } catch(err) {}
 };
 
@@ -2899,22 +2911,37 @@ window.toggleItemAvailability = async function(id) {
     const it = CONFIG.menu.find(m => m.id === id);
     if (it) { it.available = it.available === false ? true : false; await saveConfig(); renderAdminContent(); toast(it.available ? 'متوفر' : 'نفد'); }
 }
-window.exportOrdersToCSV = function() {
-    if(state.adminOrders.length === 0) return toast('لا توجد طلبات');
+window.exportOrdersToCSV = async function() {
+    if(!state.adminOrders || state.adminOrders.length === 0) return toast('لا توجد طلبات');
     let csvContent = '\uFEFF' + 'التاريخ,الاسم,الهاتف,العنوان,الأصناف,المجموع قبل الخصم,الخصم,الإجمالي,الحالة,مجدول,الوقت التقديري,طريقة الدفع,حالة الدفع,رقم العملية,مرجع الدفع\n';
     state.adminOrders.forEach(o => {
         const date = new Date(o.createdAt).toLocaleString('ar-EG').replace(/,/g, '');
-        const items = o.items.map(i => `${i.name} (${i.qty})`).join(' - ').replace(/,/g, '');
+        const items = (o.items || []).map(i => `${i.name} (${i.qty})`).join(' - ').replace(/,/g, '');
         const statusMap = { new: 'جديد', preparing: 'قيد التحضير', on_the_way: 'في الطريق', done: 'مكتمل' };
         const sched = o.scheduledTime ? new Date(o.scheduledTime).toLocaleString('ar-EG').replace(/,/g, '') : 'لا';
         const payMethod = o.paymentMethod === 'cash' ? 'كاش' : 'شام كاش';
-        csvContent += `${date},"${o.customer_name}","${o.phone}","${String(o.address||'').replace(/,/g, '')}","${items}",${o.subtotal||o.total},${o.discountAmount||0},${o.total},"${statusMap[o.status]||o.status}","${sched}","${o.estimatedTotalMinutes||''}","${payMethod}","${o.paymentStatus||''}","${o.shamCashTx || ''}","${o.paymentReference || ''}"\n`;
+        csvContent += `${date},"${o.customer_name || ''}","${o.phone || ''}","${String(o.address||'').replace(/,/g, '')}","${items}",${o.subtotal||o.total},${o.discountAmount||0},${o.total},"${statusMap[o.status]||o.status}","${sched}","${o.estimatedTotalMinutes||''}","${payMethod}","${o.paymentStatus||''}","${o.shamCashTx || ''}","${o.paymentReference || ''}"\n`;
     });
+    const fileName = `orders_${Date.now()}.csv`;
+    try {
+        const file = new File([csvContent], fileName, { type: 'text/csv;charset=utf-8;' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'تصدير الطلبات' });
+            toast('تم تجهيز ملف التصدير');
+            return;
+        }
+    } catch (e) {}
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(csvContent);
+            toast('تم نسخ بيانات CSV للصقها في Excel');
+            return;
+        }
+    } catch (e) {}
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `orders_${Date.now()}.csv`;
+    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = fileName;
     document.body.appendChild(link); link.click(); document.body.removeChild(link); toast('تم التصدير');
 }
-
 function checkPass(){ if(document.getElementById('pass').value === CONFIG.adminPass){ state.adminAuthed = true; render(); } else toast('كلمة مرور خاطئة'); }
 async function updateStatus(id, status){ await window.fireDB.updateDoc(window.fireDB.doc(window.fireDB.db, "orders", id), { status }); toast('تم التحديث'); }
 window.updateOrderStatus = async function(id, status){
