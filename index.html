@@ -2953,7 +2953,23 @@ async function saveSettings(){
     await saveConfig(); 
     toast('تم الحفظ'); 
 }
-async function saveConfig(){ await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), CONFIG); }
+async function saveConfig(){
+  try {
+    localStorage.setItem('sultan_config', JSON.stringify(CONFIG));
+    const payload = JSON.parse(JSON.stringify(CONFIG));
+    const approxBytes = new Blob([JSON.stringify(payload)]).size;
+    if (approxBytes > 950000) {
+      toast('تنبيه: حجم الصور والبيانات كبير جداً وقد يتجاوز حد Firestore (1MB). قلل عدد أو حجم الصور.');
+      return false;
+    }
+    await window.fireDB.setDoc(window.fireDB.doc(window.fireDB.db, "settings", "config"), payload, { merge: true });
+    return true;
+  } catch (err) {
+    console.error('saveConfig error:', err);
+    toast('تعذر حفظ الإعدادات في Firebase: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
+    return false;
+  }
+}
 
 function compressImage(file, options = 400) {
   const config = typeof options === 'number' ? { width:options, height:options, fit:'contain' } : (options || {});
@@ -2996,7 +3012,7 @@ function compressImage(file, options = 400) {
   });
 }
 
-window.uploadLogo = async function(input) { if (input.files && input.files[0]) { const b = await compressImage(input.files[0], { width:700, height:700, fit:'contain', type:'image/png' }); CONFIG.logo = b; await saveConfig(); renderAdminContent(); toast('تم حفظ الشعار'); } }
+window.uploadLogo = async function(input) { if (input.files && input.files[0]) { const b = await compressImage(input.files[0], { width:320, height:320, fit:'contain', quality:.8, type:'image/jpeg' }); CONFIG.logo = b; await saveConfig(); renderAdminContent(); toast('تم حفظ الشعار'); } }
 window.removeLogo = async function() { CONFIG.logo = null; await saveConfig(); renderAdminContent(); toast('تمت إزالة الشعار'); }
 window.uploadNavIcon = async function(key, input) {
   if (!input.files || !input.files[0]) return;
@@ -3016,7 +3032,7 @@ window.removeNavIcon = async function(key) {
   toast('تمت إزالة الأيقونة');
 }
 window.previewAddImage = async function(input) { if (input.files && input.files[0]) { const p = document.getElementById('new-img-preview'); p.style.display='block'; p.src=URL.createObjectURL(input.files[0]); document.getElementById('new-img-base64').value = await compressImage(input.files[0], { width:700, height:700, fit:'cover', quality:.82 }); } }
-window.changeItemImage = async function(id, input) { if (input.files && input.files[0]) { toast('جاري قص الصورة وضغطها...'); const b = await compressImage(input.files[0], { width:700, height:700, fit:'cover', quality:.82 }); const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.image=b; await saveConfig(); renderAdminContent(); toast('تم حفظ صورة الصنف'); } } }
+window.changeItemImage = async function(id, input) { if (input.files && input.files[0]) { toast('جاري قص الصورة وضغطها...'); const b = await compressImage(input.files[0], { width:450, height:450, fit:'cover', quality:.72, type:'image/jpeg' }); const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.image=b; await saveConfig(); renderAdminContent(); toast('تم حفظ صورة الصنف'); } } }
 window.removeItemImage = async function(id) { const it = CONFIG.menu.find(m=>m.id===id); if(it){ it.image=''; await saveConfig(); renderAdminContent(); toast('تمت إزالة الصورة وستظهر الرسمة الافتراضية'); } }
 async function addNewItem(){
   const name = document.getElementById('new-name').value.trim();
