@@ -949,7 +949,7 @@ body.dark-mode .busy-very_busy{color:#f2b28c;background:#43251a}
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { initializeFirestore, persistentLocalCache, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
 
   const firebaseConfig = {
@@ -962,11 +962,14 @@ body.dark-mode .busy-very_busy{color:#f2b28c;background:#43251a}
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  const db = initializeFirestore(app, {
+    localCache: persistentLocalCache(),
+    experimentalAutoDetectLongPolling: true
+  });
   let messaging;
   try { messaging = getMessaging(app); } catch(e) { console.log("الإشعارات غير مدعومة", e); }
   
-  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, messaging, getToken };
+  window.fireDB = { db, collection, onSnapshot, addDoc, updateDoc, doc, setDoc, getDoc, query, orderBy, limit, messaging, getToken };
 </script>
 
 <script>
@@ -1114,7 +1117,7 @@ window.toggleCurrency = function() {
 
 async function initFirebaseSync(){
   if(!window.fireDB) return;
-  const { db, doc, onSnapshot, setDoc, collection } = window.fireDB;
+  const { db, doc, onSnapshot, setDoc, collection, query, orderBy, limit } = window.fireDB;
   
   onSnapshot(doc(db, "settings", "config"), (docSnap) => {
     if (docSnap.exists()) {
@@ -1125,7 +1128,7 @@ async function initFirebaseSync(){
     } else { setDoc(doc(db, "settings", "config"), DEFAULT_CONFIG); }
   });
 
-  onSnapshot(collection(db, "orders"), (snap) => {
+  onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
     const orders = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
     const prevIds = window.__knownOrderIds || new Set((state.adminOrders || []).map(o => o.id));
     const wasEmpty = state.adminOrders.length === 0;
@@ -1150,7 +1153,7 @@ async function initFirebaseSync(){
   });
 
   // 🟢 مراقبة الحجوزات وتحديث واجهة الزبون والأدمن
-  onSnapshot(collection(db, "reservations"), (snap) => {
+  onSnapshot(query(collection(db, "reservations"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
     state.reservations = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.createdAt - a.createdAt);
     if(state.tab === 'admin' && state.adminAuthed && state.adminView === 'reservations') {
         renderAdminContent();
