@@ -2236,6 +2236,11 @@ async function submitOrder(e, method){
 
   try {
     const docRef = await window.fireDB.addDoc(window.fireDB.collection(window.fireDB.db, "orders"), payload);
+    fetch('https://sultan-notify.modymado621.workers.dev/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: docRef.id, customer_name: payload.customer_name, total: payload.total })
+    }).catch(() => {});
     MY_ORDERS.push(docRef.id); localStorage.setItem('sultan_my_orders', JSON.stringify(MY_ORDERS));
     
     localStorage.setItem('sultan_customer', JSON.stringify({ 
