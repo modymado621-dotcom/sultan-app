@@ -932,17 +932,6 @@ body.dark-mode .busy-very_busy{color:#f2b28c;background:#43251a}
 .sultan-apk-btn:hover{opacity:.92}
 </style>
 
-<style id="hide-netlify-badge">
-  a[href*="netlify.com"][style*="position: fixed"],
-  a[href*="netlify.com"][style*="z-index"],
-  div[class*="netlify"][style*="position: fixed"],
-  iframe[src*="netlify.com"] {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-</style>
-
 </head>
 <body>
 <main id="app"></main>
@@ -3466,6 +3455,61 @@ window.addEventListener('hashchange', () => {
   if (location.hash === '#admin') { state.tab = 'admin'; render(); }
   if (location.hash === '#kitchen') { state.tab = 'kitchen'; render(); }
 });
+</script>
+
+
+<style id="sultan-hide-netlify">
+  a[href*="netlify.com"],
+  div[class*="netlify"],
+  iframe[src*="netlify.com"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  nav, [class*="bottom-nav"], [class*="BottomNav"], [class*="tab-bar"], [class*="TabBar"] {
+    margin-bottom: 18px !important;
+  }
+</style>
+<script id="sultan-netlify-cleaner">
+(function () {
+  function cleanNode(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('*').forEach(function (el) {
+      if (el.shadowRoot) {
+        cleanNode(el.shadowRoot);
+      }
+      var tag = el.tagName ? el.tagName.toLowerCase() : '';
+      if (tag === 'a' || tag === 'div' || tag === 'span' || tag === 'iframe' || tag === 'button') {
+        var href = (el.getAttribute && el.getAttribute('href')) || '';
+        var src = (el.getAttribute && el.getAttribute('src')) || '';
+        var txt = (el.textContent || '').trim();
+        var hit = (txt.indexOf('Powered by Netlify') !== -1 && txt.length < 80) ||
+                  href.indexOf('netlify.com') !== -1 ||
+                  src.indexOf('netlify.com') !== -1;
+        if (hit) {
+          var host = el.getRootNode && el.getRootNode().host;
+          var target = host || el;
+          target.style.setProperty('display', 'none', 'important');
+          target.style.setProperty('visibility', 'hidden', 'important');
+          target.style.setProperty('pointer-events', 'none', 'important');
+          if (target.parentNode) {
+            try { target.parentNode.removeChild(target); } catch (e) {}
+          }
+        }
+      }
+    });
+  }
+  function runClean() {
+    cleanNode(document);
+  }
+  runClean();
+  var obs = new MutationObserver(runClean);
+  obs.observe(document.documentElement || document.body, { childList: true, subtree: true });
+  [300, 800, 1500, 3000, 5000].forEach(function (ms) {
+    setTimeout(runClean, ms);
+  });
+})();
 </script>
 
 </body>
