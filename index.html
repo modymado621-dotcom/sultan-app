@@ -1803,6 +1803,7 @@ function renderHome(app){
     <a href="${esc(CONFIG.mapUrl || '#')}" target="_blank" class="btn-primary" style="margin-bottom: 16px; background: #315c46; text-decoration: none;">
         ${getIconHtml('location')} موقع المطعم على خريطة جوجل
     </a>
+    <a href="https://github.com/modymado621-dotcom/sultan-customer/releases/download/v1.0.0/sultan.apk" download="sultan.apk" target="_blank" rel="noopener noreferrer" class="btn-primary" style="margin-bottom: 16px; background: #16a34a; text-decoration: none;">تحميل تطبيق أندرويد (APK)</a>
 
     ${sliderHtml}
     ${estimateHtml([])}
@@ -1815,15 +1816,6 @@ function renderHome(app){
       <button class="home-card" onclick="go('cart')">${getIconHtml('cart', 'fa-cart-shopping')}<span>السلة</span><small>راجع طلبك وأكّده</small></button>
       <button class="home-card" onclick="go('my_orders')">${getIconHtml('my_orders', 'fa-clipboard-list')}<span>طلباتي</span><small>تابع حالة طلبك</small></button>
     </div>
-
-    ${APP_MODE === 'customer' ? `
-    <div class="install-banner card" id="install-banner">
-      <div>
-        <strong>ثبّت تطبيق السلطان</strong>
-        <small style="display:block;color:var(--text-muted);font-weight:700;margin-top:4px">على شاشتك الرئيسية — أسرع وأسهل للطلب</small>
-      </div>
-      <a href="https://github.com/modymado621-dotcom/sultan-customer/releases/download/v1.0.0/sultan.apk" download="sultan.apk" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:10px;background:#991b1b;color:#fff;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap">تحميل APK</a>
-    </div>` : ''}
     `;
     
   if(bannerItems.length > 1) setTimeout(startSlider, 100);
